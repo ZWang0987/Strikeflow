@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Strikeflow • Direct play check</title>
+    <style>
+      body {
+        color: #eaf8ff;
+        background: #081328;
+        font: 17px/1.55 system-ui;
+        max-width: 680px;
+        margin: 10vh auto;
+        padding: 0 22px;
+      }
+      h1 {
+        font-weight: 850;
+        font-style: italic;
+        line-height: 1.05;
+      }
+      button {
+        background: #c1ff17;
+        padding: 13px 20px;
+        color: #081328;
+        font: inherit;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+      }
+      li {
+        margin-bottom: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>STRIKEFLOW / Direct play check</h1>
+    <p>
+      This optional test uses two WebRTC peers in this window. It checks code exchange, fingerprint matching
+      and local connectivity. It uses no external servers and reads no roster or settings. A local connection
+      cannot guarantee a route between separate networks.
+    </p>
+    <button id="run">Run browser check</button>
+    <ol id="result" role="status"></ol>
+    <script src="../dist/tuning.js"></script>
+    <script src="../dist/stats.js"></script>
+    <script src="../dist/duel.js"></script>
+    <script src="../dist/lobby.js"></script>
+    <script>
+      const log = (message) => {
+        const item = document.createElement('li');
+        item.textContent = message;
+        document.getElementById('result').append(item);
+      };
+      function gather(peer) {
+        return new Promise((resolve) => {
+          if (peer.iceGatheringState === 'complete') return resolve();
+          const timer = setTimeout(resolve, 4500);
+          peer.onicegatheringstatechange = () => {
+            if (peer.iceGatheringState === 'complete') {
+              clearTimeout(timer);
+              resolve();
+            }
+          };
+        });
+      }
+      document.getElementById('run').onclick = async function () {
+        this.disabled = true;
+        document.getElementById('result').replaceChildren();
+        let a, b;
+        try {
+          a = new RTCPeerConnection({ iceServers: [] });
+          b = new RTCPeerConnection({ iceServers: [] });
+          const channel = a.createDataChannel('strikeflow18', { ordered: true });
+          const delivered = new Promise((resolve) => {
+            b.ondatachannel = (e) => {
+              e.channel.onmessage = (m) => {
+                if (m.data === 'test') e.channel.send('ok');
+              };
+            };
+            channel.onopen = () => channel.send('test');
+            channel.onmessage = (m) => resolve(m.data === 'ok');
+          });
+          const room = { id: randomId(), until: Date.now() + INVITE_LIFE };
+          await a.setLocalDescription(await a.createOffer());
+          await gather(a);
+          const offer = decodeInvite(encodeInvite(room, a.localDescription), 'offer');
+          await b.setRemoteDescription({ type: offer.type, sdp: offer.sdp });
+          log('Invite encoded, validated and accepted by the guest browser.');
+          await b.setLocalDescription(await b.createAnswer());
+          await gather(b);
+          const answer = decodeInvite(encodeInvite(offer, b.localDescription), 'answer', room);
+          await a.setRemoteDescription({ type: answer.type, sdp: answer.sdp });
+          log('Reply bound to the correct invite and accepted by the host browser.');
+          const fp = (peer) => sessionPrint(peer.sdp);
+          const host = await shortDigest(
+            [room.id, fp(a.localDescription), fp(a.remoteDescription)].join('|')
+          );
+          const guest = await shortDigest(
+            [offer.id, fp(b.remoteDescription), fp(b.localDescription)].join('|')
+          );
+          checkWire(host === guest);
+          log('Both browser fingerprints match.');
+          if (![offer, answer].every((d) => d.sdp.includes('a=candidate:'))) {
+            log('No direct network routes reported. Data transfer could not be tested in this browser.');
+            return;
+          }
+          const ok = await Promise.race([
+            delivered,
+            new Promise((resolve) => setTimeout(() => resolve(false), 9000)),
+          ]);
+          log(
+            ok
+              ? 'Data channel passed a two-way message.'
+              : 'No local round trip. Check your browser and network.'
+          );
+        } catch (error) {
+          log('Check failed (' + error.name + '). Try the extracted file in a current desktop browser.');
+        } finally {
+          a?.close();
+          b?.close();
+          this.disabled = false;
+        }
+      };
+    </script>
+  </body>
+</html>

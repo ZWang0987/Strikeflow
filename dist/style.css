@@ -1,0 +1,705 @@
+/* GLOBAL STYLE   /   Fonts and sizing
+   Keep font paths relative to dist. Color variables in :root affect the browser interface. The
+   pitch HUD uses render.js and tuning.js. */
+@font-face {
+  font-family: Barlow;
+  src: url('BarlowCondensed_700Bold.ttf');
+  font-weight: 700;
+}
+@font-face {
+  font-family: Barlow;
+  src: url('BarlowCondensed_700Bold_Italic.ttf');
+  font-weight: 700;
+  font-style: italic;
+}
+/* Theme
+   Lime marks the accent, night the dark background and edge the translucent border. The
+   viewport unit scales the menu along its limiting dimension. */
+:root {
+  color-scheme: dark;
+  --lime: #bfff14;
+  --night: #050c1d;
+  --edge: #9abcd25e;
+  --u: min(1vw, 1.78vh);
+  font-family: Arial, sans-serif;
+  color: white;
+  background: var(--night);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+main,
+section,
+canvas {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+main,
+section,
+canvas {
+  position: absolute;
+  inset: 0;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  touch-action: manipulation;
+  outline-offset: 4px;
+}
+button:focus-visible {
+  outline: 2px solid white;
+}
+svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+[hidden] {
+  display: none !important;
+}
+/* Home artwork
+   Check background cropping at wide and tall aspect ratios before adjusting the decorative
+   shapes. */
+#homeScreen {
+  background:
+    linear-gradient(90deg, #01060d27, transparent 58%),
+    url('arena.png') center 40% / cover no-repeat;
+}
+#smears {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#smears i {
+  position: absolute;
+  display: block;
+  width: var(--len);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--clr));
+  box-shadow: 1px 0 10px var(--clr);
+  animation: spark var(--time) linear infinite both;
+}
+@keyframes spark {
+  0% {
+    transform: translate(0, 0) rotate(-39deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(25vw, -20vw) rotate(-39deg);
+    opacity: 0;
+  }
+}
+/* Title and menu
+   Change logo width, menu spacing and button sizes together. Check selected, hover and
+   keyboard focus states. */
+.stack {
+  width: calc(var(--u) * 37);
+  position: absolute;
+  left: 8.2%;
+  top: 49.8%;
+  transform: translateY(-50%);
+}
+h1 {
+  margin: 0 0 calc(var(--u) * 2.6) -3.8%;
+  transform: rotate(-3deg);
+  width: 103%;
+  filter: drop-shadow(0px 6px 4px #000a);
+}
+h1 img {
+  display: block;
+  width: 100%;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.83);
+}
+#menu {
+  margin-left: 2.3%;
+  width: 77%;
+}
+.choice,
+.square {
+  --border: #9db6db83;
+  position: relative;
+  transform: skewX(-12deg);
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  transition:
+    color 0.13s,
+    background 0.13s,
+    transform 0.15s,
+    border-color 0.13s;
+}
+.choice {
+  font:
+    italic 700 max(20px, calc(2.07 * var(--u))) / 1 Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.034em;
+  height: calc(4.55 * var(--u));
+  min-height: 44px;
+  border: 1px solid var(--border);
+  background: linear-gradient(105deg, #0d1b37f5, #0a162dd6);
+  padding: 0 7.3%;
+  box-shadow: 0 4px 12px #0107163d;
+}
+.choice span,
+.square svg {
+  transform: skewX(12deg);
+}
+.choice span {
+  display: flex;
+  align-items: center;
+  gap: 0.76em;
+  white-space: nowrap;
+}
+.choice svg {
+  font-size: 0.95em;
+}
+.choice.prime {
+  background: var(--lime);
+  color: #050d1c;
+  border-color: var(--lime);
+  box-shadow: 0 2px 20px #bdff140c;
+}
+.choice.prime i {
+  position: absolute;
+  right: 4%;
+  top: 0;
+  bottom: 0;
+  width: 2.5%;
+  background: #071320;
+  box-shadow: 0.48em 0 0 #071320;
+  transform: skewX(-9deg);
+}
+.choice:hover,
+.choice:focus-visible,
+.choice.active {
+  transform: translateX(3%) skewX(-12deg);
+  color: var(--lime);
+  border-color: var(--lime);
+  background: #101e39;
+}
+.prime:hover,
+.prime:focus-visible,
+.prime.active {
+  color: #050d1c;
+  background: #d4ff5d;
+}
+.choice:active {
+  transform: translateX(4%) scale(0.98) skewX(-12deg);
+}
+/* Match controls and navigation
+   Leave enough room for the game HUD and mouse capture prompt. */
+#hudButtons {
+  position: absolute;
+  right: 3.1%;
+  top: 4.2%;
+  display: flex;
+  gap: 11px;
+}
+.square {
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: #040d20cb;
+  width: clamp(40px, 3.45vw, 56px);
+  aspect-ratio: 1;
+  font-size: clamp(20px, 1.6vw, 28px);
+}
+.square:hover,
+.square:focus-visible,
+.done:hover {
+  border-color: white;
+  background: white;
+  color: var(--night);
+}
+#navigator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  left: 5%;
+  bottom: 4.2%;
+  font:
+    700 clamp(14px, 1.12vw, 21px) Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #eef5ffcc;
+  text-shadow: 1px 2px 4px #000;
+}
+kbd {
+  padding: 3px 6px;
+  min-width: 1.55em;
+  text-align: center;
+  line-height: 1;
+  font-family: Arial, sans-serif;
+  font-size: 0.86em;
+  font-weight: bold;
+  border-radius: 4px;
+  border: 1px solid #b6caeca1;
+  background: #05132bbb;
+  color: white;
+}
+kbd:last-child {
+  margin-left: 1.2em;
+  font-family: Barlow, sans-serif;
+  font-size: 1em;
+  padding: 1px 7px;
+}
+/* Dialog base
+   Size the overlay and modal here. More specific player, team and multiplayer layouts follow
+   in the other stylesheets. */
+#overlay {
+  display: grid;
+  place-items: center;
+  background: #030817ae;
+  backdrop-filter: blur(9px);
+  z-index: 5;
+}
+.modal {
+  background: linear-gradient(130deg, #112442fa, #030b1afd 80%);
+  border: 1px solid #6189c35e;
+  box-shadow: 0 20px 75px #01040f90;
+  border-top: 4px solid var(--lime);
+  width: min(92vw, 465px);
+  padding: clamp(22px, 4.7vh, 55px);
+  max-height: 94dvh;
+  overflow: auto;
+  animation: in 0.2s ease-out;
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+h2 {
+  font:
+    italic 700 clamp(44px, 7vh, 78px) / 0.98 Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.kicker {
+  color: var(--lime);
+  font:
+    700 18px Barlow,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+}
+.modal p,
+.tips {
+  font-size: 16px;
+  color: #d2dff3;
+  line-height: 1.45;
+  margin: 14px 0 20px;
+}
+#stopMenu {
+  text-align: center;
+}
+#stopMenu nav {
+  margin-top: 26px;
+  gap: 12px;
+}
+#stopMenu .choice {
+  height: clamp(44px, 7vh, 63px);
+  font-size: clamp(20px, 3.5vh, 28px);
+}
+/* Controls and remapping
+   Keep the binding list scrollable at short window heights. Test a long custom key name. */
+#settings {
+  width: min(94vw, 830px);
+  padding: clamp(20px, 3.8vh, 40px);
+}
+header,
+footer,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#bindings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 4%;
+}
+.line {
+  font:
+    700 clamp(16px, 2.5vh, 21px) Barlow,
+    sans-serif;
+  border-bottom: 1px solid #55708d65;
+  min-height: clamp(40px, 6.05vh, 58px);
+  gap: 8px;
+}
+.bind {
+  background: #1b3254;
+  border: 1px solid #50688c;
+  padding: 4px 10px;
+  font:
+    700 16px Barlow,
+    sans-serif;
+  letter-spacing: 0.04em;
+  min-width: 75px;
+  max-width: 55%;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+.bind.listening,
+.bind:hover,
+.done {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #071020;
+}
+.tips {
+  color: #b8cae6;
+  font-size: 15px;
+  margin: 21px 0;
+}
+.plain {
+  font-size: 16px;
+  color: #d3e6ff;
+  padding: 10px 0;
+}
+.plain:hover {
+  color: var(--lime);
+}
+.done {
+  font:
+    italic 700 21px Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  padding: 8px 34px;
+  transform: skewX(-9deg);
+}
+canvas {
+  touch-action: none;
+  cursor: none;
+}
+/* Responsive layout
+   Smaller screens override the base rules. Test portrait, landscape and reduced motion. */
+@media (max-aspect-ratio: 1.32) {
+  #homeScreen {
+    background-position: 57% center;
+  }
+  .stack {
+    left: 6%;
+    width: 43vw;
+  }
+  #menu {
+    width: 88%;
+  }
+  .choice {
+    height: 6vw;
+    font-size: max(20px, 2.8vw);
+  }
+  h1 {
+    margin-bottom: 4vw;
+  }
+}
+@media (max-aspect-ratio: 0.91) {
+  #homeScreen {
+    background:
+      linear-gradient(0deg, #030a19 3%, #030a19a8 37%, transparent 68%),
+      url('arena.png') 83% top/auto 75% no-repeat;
+  }
+  .stack {
+    inset: auto auto 9% 9%;
+    width: min(77vw, 45vh);
+  }
+  #menu {
+    width: 95%;
+    gap: 1.5vh;
+  }
+  .choice {
+    font-size: clamp(21px, 3vh, 30px);
+    height: 7vh;
+  }
+  #navigator {
+    left: 9%;
+    bottom: 2.6%;
+  }
+  #hudButtons {
+    top: 2%;
+    right: 6%;
+  }
+}
+@media (max-width: 640px) {
+  #bindings {
+    grid-template-columns: 1fr;
+  }
+  .modal {
+    max-height: 92dvh;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .choice {
+    min-height: 32px;
+    height: 9vh;
+    font-size: 4.7vh;
+  }
+  #navigator {
+    font-size: 11px;
+  }
+  #menu {
+    width: 84%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #smears {
+    display: none;
+  }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Match setup
+   Selected options use aria-pressed. Keep active states readable on both team colors. */
+#setup {
+  width: min(94vw, 635px);
+  padding: clamp(20px, 3.5vh, 36px) clamp(25px, 4vw, 45px);
+}
+#setup h2 {
+  font-size: clamp(40px, 6vh, 60px);
+}
+#setup h3 {
+  font: 700 17px Barlow;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: #d9e7ff;
+  margin: clamp(12px, 2.5vh, 23px) 0 10px;
+}
+.options {
+  display: flex;
+  gap: 9px;
+}
+.options button {
+  flex: 1;
+  transform: skew(-9deg);
+  height: clamp(39px, 5.6vh, 55px);
+  font: italic 700 clamp(22px, 3.1vh, 32px) Barlow;
+  text-transform: uppercase;
+  border: 1px solid #54739a;
+  background: #112747;
+  transition: background 0.15s;
+}
+.options button:hover {
+  background: #1a478c;
+  border-color: white;
+}
+.options button[aria-pressed='true'] {
+  background: #185bff;
+  border-color: #70baff;
+  box-shadow: inset 0 -3px 0 #7fefff;
+}
+#levels button {
+  font-size: clamp(18px, 2.7vh, 25px);
+}
+/* Field preview
+   This affects the menu illustration only. Field and goal dimensions are in FORMATS. */
+#pitchPreview {
+  display: flex;
+  align-items: center;
+  gap: 7%;
+  margin-top: 20px;
+  padding: 13px 4%;
+  background: linear-gradient(100deg, #10377888, #11486961);
+  border-left: 3px solid #1964f4;
+}
+#mini {
+  width: 43%;
+  height: auto;
+  position: static;
+}
+#pitchPreview .kicker {
+  font-size: clamp(14px, 2vh, 18px);
+  margin-bottom: 0;
+}
+#dimensions {
+  display: block;
+  font: italic 700 clamp(24px, 4.3vh, 41px) Barlow;
+  margin: 1px 0 6px;
+}
+#lineup {
+  font: 700 16px Barlow;
+  color: #d2e0f7;
+}
+#brief {
+  margin: 12px 0;
+  font-size: 15px;
+  min-height: 21px;
+  color: #b6cdea;
+}
+#setup .choice {
+  width: 98%;
+  margin: 18px auto 0;
+  height: clamp(48px, 6.9vh, 65px);
+  font-size: 26px;
+}
+.quick {
+  padding: 13px 0 0;
+  color: #d2dff3;
+  font-size: 15px;
+  line-height: 1.45;
+  border-top: 1px solid #45638185;
+}
+.quick b,
+.tips b {
+  font: italic 700 17px Barlow;
+  text-transform: uppercase;
+  color: var(--lime);
+  padding-right: 6px;
+}
+.tips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 25px;
+  font-size: 14px;
+}
+#settings .line {
+  min-height: clamp(37px, 5.1vh, 55px);
+}
+#settings header h2 {
+  font-size: clamp(36px, 5.4vh, 55px);
+}
+#settings p {
+  margin: 10px 0;
+}
+@media (max-width: 600px) {
+  .tips {
+    grid-template-columns: 1fr;
+  }
+  .options {
+    gap: 5px;
+  }
+  #lineup {
+    font-size: 14px;
+  }
+  #pitchPreview {
+    gap: 5%;
+    padding: 12px 2%;
+  }
+}
+@media (max-height: 760px) and (min-width: 680px) {
+  #setup {
+    padding-block: 20px;
+  }
+  #mini {
+    width: 35%;
+  }
+  #pitchPreview {
+    margin-top: 12px;
+    padding-block: 6px;
+  }
+  .tips {
+    margin: 10px 0;
+    gap: 6px 18px;
+  }
+  #settings {
+    padding: 15px 25px;
+  }
+  #settings .line {
+    min-height: 36px;
+  }
+  #settings p {
+    font-size: 14px;
+  }
+  #brief,
+  .quick {
+    font-size: 14px;
+  }
+  #setup h3 {
+    margin-top: 12px;
+  }
+}
+/* Training and sensitivity
+   Keep room for the live percentage and all drill choices on short screens. */
+#drills button {
+  font-size: clamp(16px, 2.55vh, 23px);
+}
+.sensitivity input {
+  margin-left: auto;
+  accent-color: var(--lime);
+  width: min(35vw, 235px);
+  cursor: pointer;
+}
+.sensitivity output {
+  color: var(--lime);
+  min-width: 48px;
+  text-align: right;
+}
+@media (max-height: 880px) {
+  #setup h3 {
+    margin-top: 10px;
+  }
+  #drills button {
+    height: 39px;
+  }
+  #mini {
+    width: 33%;
+  }
+  #pitchPreview {
+    margin-top: 13px;
+    padding-block: 6px;
+  }
+}
+#hudButtons.playing {
+  left: 2.45%;
+  right: auto;
+  top: 2.7%;
+}
+#hudButtons.playing .square {
+  width: 41px;
+  height: 41px;
+}
+@media (max-width: 720px) {
+  #hudButtons.playing .square {
+    width: 27px;
+    height: 27px;
+  }
+  #hudButtons.playing {
+    gap: 4px;
+  }
+}
+
+/* Mouse capture prompt
+   Keep the resume and free cursor controls reachable when the game loses focus. */
+#mousePrompt {
+  position:absolute; z-index:4; left:50%; top:19%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;
+  width:max-content; max-width:90vw; padding:10px 16px; background:#07152cf5;
+  border:1px solid #4972aa; color:white; font:15px Arial,sans-serif;
+}
+#mousePrompt[hidden], #lockStatus:empty { display:none }
+#lockAgain {font:italic 700 21px Barlow,sans-serif; color:var(--lime); text-transform:uppercase}
+#freeMouse {color:#bbd7ff;text-decoration:underline;padding:6px}

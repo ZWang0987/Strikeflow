@@ -1,0 +1,279 @@
+/* ROSTER DIRECTORY   /   Team colors and layout
+   The directory is shared by solo and multiplayer. Keep search and the current role visible
+   while scrolling the roster. */
+/* Shared roster directory. Keep the filters and selected role visible as the list scrolls. */
+#directoryDialog {
+  color: white; background: linear-gradient(130deg,#13294e,#060e20 74%); border: 1px solid #426188;
+  border-top: 4px solid var(--lime); padding: clamp(15px, 3vh, 32px); width: min(94vw, 690px);
+  max-height: 95dvh; scrollbar-color: #446ca5 #091629;
+}
+#directoryDialog::backdrop {background:#010616cb; backdrop-filter:blur(7px)}
+#directoryDialog:has(.teamSheet), #duel:has(#netPicks) { width:min(96vw, 1040px) }
+#duel:has(#netPicks) { padding:clamp(14px,2.5vh,28px); }
+#directoryDialog header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px }
+#directoryDialog h2, #duel:has(#netPicks) h2 {font-size:clamp(34px,5vh,52px)}
+#duel:has(#netPicks) header {margin-bottom:12px}
+#duel:has(#netPicks) .netGrid label {display:flex;align-items:center;gap:12px;white-space:nowrap;color:#b2ccef}
+#duel:has(#netPicks) .netGrid select { margin:0; flex:1; font-size:16px; font-weight:700 }
+#profilePicker #profileList {width:auto; color:#b1e4ff}
+#setup button.lineSlot {width:100%;padding:5px 3px;text-align:left}
+#setup .lineSlot div {padding:7px 9px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;background:#07152c;border:1px solid #41608a}
+#setup .lineSlot:hover div,#setup .lineSlot:focus-visible div { border-color:var(--lime); color:var(--lime) }
+.directory { --team:#2260e7; --sky:#82dcff; --list-h:clamp(320px,52vh,550px); min-width:0; }
+.directory.away { --team:#cc2545; --sky:#ff9eaf }
+/* Pitch and slots
+   Check pitch dimensions and slot spacing with four formation rows and a keeper. Positions are
+   supplied by squad.js. */
+.teamSheet { display:grid; grid-template-columns: 1fr 1.12fr; gap:clamp(15px,2vw,28px); --list-h:clamp(255px,41vh,430px) }
+.board,.directoryPanel {display:flex; flex-direction:column;gap:10px; min-width:0}
+.pitchMap {
+  flex:1; position:relative; min-height:328px; border:1px solid #619eac; isolation:isolate;
+  background: repeating-linear-gradient(0deg,#126153 0 10%,#10594e 10% 20%);
+  box-shadow:inset 0 0 40px #00182975;
+}
+.pitchMap:before,.pitchMap:after,.pitchMap i,.pitchMap i:before,.pitchMap i:after { content:""; position:absolute; pointer-events:none; border:1px solid #cafbef63 }
+.pitchMap:before { inset:2.5%; background:linear-gradient(transparent calc(50% - .5px),#cafbef63 calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)) }
+.pitchMap:after {width:23%;aspect-ratio:1;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);z-index:-1}
+.pitchMap i {inset:2.5% 28%;border:0}
+.pitchMap i:before,.pitchMap i:after {width:100%;height:15%;left:0}
+.pitchMap i:before {top:0;border-top:none}
+.pitchMap i:after {bottom:0;border-bottom:none}
+.pitchMap button {position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;width:19%;min-width:46px;outline-offset:1px}
+.pitchMap button b {display:grid;place-items:center;width:37px; height:37px; background:var(--team); border:2px solid #e3f7ff; border-radius:50%;box-shadow:0 3px 7px #00102c85;font:italic 700 16px Barlow,sans-serif}
+.pitchMap button span {background:#041b2deb; padding:2px 6px; font:700 15px/1.12 Barlow,sans-serif;max-width:100%; overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitchMap button:hover b {box-shadow:0 0 0 4px #ffffff59}
+.pitchMap button[aria-pressed=true] b { border-color:#0f2e37;box-shadow:0 0 0 3px var(--lime),0 0 0 8px #bcff1436 }
+/* Selection and rows
+   Use contrasting selected and unavailable states. Keep names and overall scores readable with
+   a long roster. */
+.pitchMap button[aria-pressed=true] :is(b,span) { background:var(--lime);color:#08202f }
+.mapLegend,.dirFooter,.dirHeading span {font:14px/1.32 Arial,sans-serif;color:#b8ceec}
+.dirHeading,.dirFooter {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dirHeading strong {font:italic 700 23px/1.12 Barlow,sans-serif;text-transform:uppercase;color:var(--lime); overflow-wrap:anywhere}
+.dirHeading span {white-space:nowrap}
+.dirFilter {display:grid;grid-template-columns:minmax(110px,1fr) auto auto;gap:8px}
+#duel #netPicks .dirFilter :is(input,select),.directory .dirFilter :is(input,select) {
+  padding:10px; margin:0; font:15px Arial,sans-serif; background:#081528; border:1px solid #4b678b;
+  color:white; width:100%;min-width:0;user-select:text
+}
+#duel #netPicks .dirFilter select,.directory .dirFilter select,#duel:has(#netPicks) .netGrid select {
+  appearance:none; padding-right:26px; background-image:linear-gradient(45deg,transparent 50%,#9cc8ff 50%),linear-gradient(135deg,#9cc8ff 50%,transparent 50%);
+  background-size:5px 5px; background-repeat:no-repeat; background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%
+}
+.directory input::placeholder {color:#a2b6cf}
+.dirRows {height:var(--list-h); overflow-y:auto; overscroll-behavior:contain;scrollbar-color:#466da4 #07192c;scrollbar-gutter:stable; background:#07162b}
+.dirRows button {display:grid;grid-template-columns:44px minmax(0,1fr) auto 75px; align-items:center;gap:9px;
+  width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid #243b5d;outline-offset:-3px; font-size:14px}
+.dirRows button:hover {background:#203f68}
+.dirRows button[aria-pressed=true] {box-shadow: inset 3px 0 var(--lime);background:#163946}
+#netPicks .dirRows b,.dirRows b {color:var(--sky);font:italic 700 20px Barlow,sans-serif}
+.dirRows strong,.dirRows em {font:700 19px Barlow,sans-serif; overflow-wrap:anywhere}
+.dirRows em {font-style:italic;text-align:right}
+.dirRows small {display:block;color:#b5c8e6; font-size:13px;line-height:1.5;white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.dirRows [data-fit="1"] { color:#cbff65 }
+.dirRows [data-fit="0.97"] { color:#ffd484 }
+.dirRows [data-fit="0.9"] { color:#ff9a9a }
+.dirFooter button {border:1px solid #5985bb;padding:7px 10px; color:white;white-space:nowrap}
+.dirFooter button:hover {background:#214275}
+.dirFooter span {text-align:right}
+.emptyRows {padding:25px 18px;color:#b6d3f8;line-height:1.5}
+/* Compact directory
+   Test a narrow two-column view and the collapsed mobile layout, including the online room. */
+@media(max-width:840px) {
+  .teamSheet {grid-template-columns:1fr;--list-h:280px}
+  .pitchMap {min-height:305px}
+  #duel:has(#netPicks),#directoryDialog:has(.teamSheet) {width:min(96vw,600px)}
+  .mapLegend {display:none}
+}
+@media(max-width:520px) {
+  .dirFilter {grid-template-columns:1fr 1fr}
+  .dirFilter input {grid-column:1 / -1}
+  .dirRows button {grid-template-columns:33px minmax(0,1fr) auto 55px;gap:5px;padding:9px 5px;font-size:13px}
+  .dirRows strong,.dirRows em {font-size:16px}
+  .pitchMap button b {width:33px;height:33px;font-size:15px}
+  .pitchMap button span {font-size:14px}
+}
+
+#duel:has(#netPicks) .netGrid { grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+#duel:has(#netPicks) .netGrid select { min-width: 0; }
+#netPlanHint { margin: 9px 0 0; font: 700 16px/1.25 Barlow,sans-serif; color: #a5daff; }
+.pitchMap.splitLines { min-height: 350px; }
+.pitchMap.splitLines button b { width: 32px; height: 32px; }
+
+.dirRows button {padding-block:6px}
+.dirRows button > b {position:relative;display:block;align-self:center}
+.dirRows b .squadPortrait {width:44px;height:auto;display:block;box-shadow:inset 0 -2px 0 var(--sky);
+  background:linear-gradient(154deg,#4b93cd40,#27365c25 70%);border-radius:5px}
+.dirRows b i {position:absolute;left:-5px;bottom:-2px;padding:0 3px;background:#081731ea;
+  color:var(--sky);font:italic 700 14px Barlow,sans-serif}
+@media(max-width:600px){.dirRows b .squadPortrait {width:33px}.dirRows b i{font-size:12px}}
+
+/* Help controls sit beside the labels and trait toggles. Reading never edits a player. */
+.ratingCaption {display:flex;gap:7px;align-items:center;justify-content:space-between;min-width:0}
+.ratingCaption label {min-width:0;overflow-wrap:anywhere}
+.traitChoice {position:relative;display:flex;min-width:0}
+#quirks .traitChoice > [data-group] {width:100%;padding-right:43px;overflow-wrap:anywhere}
+#playerLab .ratingRow .attributeInfo, #quirks .traitChoice .attributeInfo {
+  flex:none;width:25px;height:25px;min-height:0;padding:0;text-align:center;
+  font:italic bold 17px/1 Georgia,serif;text-transform:none;
+  border-radius:50%;border:1px solid #6696c6;color:#ace6ff;background:#0a1b36
+}
+#quirks .traitChoice .attributeInfo {position:absolute;right:9px;top:10px}
+#playerLab .ratingRow .attributeInfo:is(:hover,:focus-visible),
+#quirks .traitChoice .attributeInfo:is(:hover,:focus-visible) {background:var(--lime);color:#0d1d2d;border-color:var(--lime)}
+.scoutRow {display:grid;grid-template-columns:minmax(0,1fr) 61px;align-items:stretch}
+/* Player viewer
+   Adjust row contrast and spacing with expanded traits open. Category order is in scouting.js. */
+.scoutRow:nth-child(even) {background:#102240}
+.dirRows .scoutRow > button {min-width:0}
+.dirRows .scoutRow .viewProfile {
+  display:block;padding:0 5px;color:var(--sky);border-left:1px solid #263f62;background:#163356;
+  text-align:center;font:italic 700 17px Barlow,sans-serif;text-transform:uppercase
+}
+.dirRows .scoutRow .viewProfile:is(:hover,:focus-visible) {color:#0d2030;background:var(--lime)}
+.dataDialog {
+  --pad:clamp(15px,3vw,26px);color:#f1f7ff; background:#08162b; border:1px solid #45638a;
+  padding:0;border-top:4px solid var(--lime);width:min(94vw,720px);margin:auto;
+  max-height:92vh;max-height:92dvh; overflow:auto;overscroll-behavior:contain;
+  scrollbar-color:#416796 #0c1c35;box-shadow:0 20px 76px #020918bd;
+  scroll-padding:95px 0 72px
+}
+.dataDialog::backdrop {background:#010612c9;backdrop-filter:blur(4px)}
+.scoutHeading,.scoutFooter,.scoutStrip {display:flex;align-items:center;gap:14px;padding:14px var(--pad)}
+.scoutHeading,.scoutFooter {position:sticky;z-index:1;background:#102849}
+.scoutHeading {top:0;background:linear-gradient(108deg,#1d4474,#0c1e3b 76%)}
+.scoutHeading .squadPortrait {height:72px;width:auto;align-self:flex-end;margin:0 0 -14px}
+.scoutIdentity {min-width:0;flex:1;overflow-wrap:anywhere}
+.scoutLabel,.scoutBody h3 {margin:0;color:#a1d6ff;font:700 15px/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.09em}
+.dataDialog h2 {font-size:clamp(28px,4.5vw,40px);margin:4px 0 0}
+.scoutClose {width:36px;height:36px;flex:none;font:26px/1 Arial,sans-serif;border:1px solid #6b86a9}
+.scoutClose:hover,.scoutBack:hover {color:var(--lime);border-color:var(--lime)}
+/* Stat comparisons
+   Preserve room for three-digit values, position penalties and the portion of the bar above
+   100. */
+.scoutStrip {justify-content:space-between;background:#142e48;color:#c3d9ef;padding-block:8px;font:700 18px Barlow,sans-serif}
+.scoutStrip strong {color:var(--lime);font:italic 700 23px Barlow,sans-serif;white-space:nowrap}
+.scoutBody {padding:0 var(--pad) 18px}
+.scoutBody h3 {margin:17px 0 9px}
+.scoutStats {columns:2;column-gap:18px}
+.scoutCategory {
+  display:inline-block;width:100%;vertical-align:top;break-inside:avoid;
+  margin:0 0 12px;padding:8px 10px 10px;background:#0e223e;border-top:1px solid #355779
+}
+.scoutCategory h4 {margin:0 4px 4px;font:italic 700 19px Barlow,sans-serif;text-transform:uppercase;color:#92d9ff}
+.scoutCategory .scoutStat {width:100%}
+.scoutCategory .scoutTraits {margin:6px 4px 0;gap:5px}
+.scoutCategory .scoutTraits button {font-size:16px;padding:4px 8px}
+.scoutStat {display:grid;grid-template-columns:1fr auto;gap:3px;padding:6px 4px;text-align:left;align-items:center;
+  font:700 17px/1.05 Barlow,sans-serif;color:#d7e6fc;outline-offset:0}
+.scoutStat strong {font-variant-numeric:tabular-nums;color:#fff}
+.scoutStat .scoutElite {color:var(--lime)}
+.scoutTrack {grid-column:1/-1;display:block;background:#264261;height:4px}
+.scoutTrack span {display:block;height:100%;background:#73c9ff}
+.scoutElite + .scoutTrack span {background:var(--lime)}
+.scoutTraits {display:flex;gap:7px;flex-wrap:wrap;font:700 17px Barlow,sans-serif;color:#d3e5fc}
+.scoutTraits button {padding:6px 10px;background:#132e52;border:1px solid #355a80;outline-offset:1px}
+.scoutTraits button:hover,.scoutStat:hover {background:#204475;color:#fff}
+.scoutMoves {display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.scoutMoves div {padding:8px 9px;background:#102745;display:grid;gap:3px;color:#b5d4f6;font-size:12px}
+.scoutMoves strong {font:700 16px Barlow,sans-serif;color:#fff}
+.scoutFooter {bottom:0;border-top:1px solid #375579;gap:10px;justify-content:flex-end}
+.scoutFooter span {font-size:13px;color:#cfe3f9;margin-right:auto}
+.scoutFooter button {padding:8px 17px;border:1px solid #6b86a9;font:italic 700 19px Barlow,sans-serif;text-transform:uppercase}
+.scoutFooter .scoutAssign {background:var(--lime);border-color:var(--lime);color:#061727}
+.scoutFooter .scoutAssign:hover {background:#e1ff8c}
+#attributeDialog {width:min(92vw,490px);border-top-color:#7ad7ff;padding-bottom:var(--pad)}
+#attributeDialog p {margin:18px var(--pad) 0;font:16px/1.5 Arial,sans-serif;color:#d9e8fa}
+#attributeDialog .scoutEffect {background:#122e4d;border-left:3px solid var(--lime);color:white;padding:12px 14px;font:700 19px/1.25 Barlow,sans-serif}
+#attributeDialog .scoutNote {font-size:13px;color:#abc4e2}
+/* Dialog breakpoints
+   Check scrolling and close controls with a long list of traits at short heights. */
+@media(max-width:1080px) {
+  .teamSheet .dirRows .scoutRow [aria-pressed] {grid-template-columns:36px minmax(0,1fr) auto 56px;gap:5px;padding-inline:6px}
+  .teamSheet .dirRows b .squadPortrait {width:36px}
+  .scoutRow {grid-template-columns:minmax(0,1fr) 49px}
+}
+@media(max-width:560px) {
+  .scoutStats {columns:1}
+  .scoutFooter span {display:none}
+  .scoutHeading .squadPortrait {height:54px}
+  #quirks .traitItems {grid-template-columns:1fr}
+  .dirRows .scoutRow [aria-pressed] > span:nth-of-type(2) {display:none}
+  .directory .dirRows .scoutRow [aria-pressed] {grid-template-columns:33px minmax(0,1fr) 58px}
+  .scoutStrip {font-size:16px}
+  .scoutStrip strong {font-size:19px}
+}
+@media(max-height:520px) {
+  .scoutHeading,.scoutFooter {padding-block:9px}
+  .scoutHeading .squadPortrait {height:51px;margin-bottom:-9px}
+  .dataDialog h2 {font-size:25px}
+}
+.dirFooter {flex-wrap:wrap;justify-content:flex-start}
+.dirFooter span {flex:1 1 110px}
+.dirFooter .seeStarter {color:var(--sky)}
+.dirFooter button:is(:hover,:focus-visible) {border-color:var(--lime);color:var(--lime)}
+
+/* Shared tools for the lineup dialog and both multiplayer seats. */
+#directoryDialog header {gap:14px;flex-wrap:wrap}
+#sheetSaveHint {font:14px/1.3 Arial,sans-serif;color:#bed6f2;margin-top:6px}
+.sheetActions,.sheetTools,.sheetTools label {display:flex;align-items:center;gap:9px}
+.sheetActions {margin-left:auto}
+.sheetTools {
+  grid-column:1/-1;flex-wrap:wrap;gap:8px;
+  padding:9px 11px;background:#102948;border:1px solid #325174
+}
+.sheetTools label {color:#d4e7ff;font:700 18px Barlow,sans-serif}
+.sheetTools .sheetFormation {
+  background:#06182e;color:#fff;border:1px solid #6081a8;
+  padding:6px 28px 6px 10px;font:700 18px Barlow,sans-serif;
+}
+/* Lineup editing
+   Keep the player count and editing actions visible while the board is in move mode. */
+.sheetTools .sheetCount {color:var(--sky);font:700 17px Barlow,sans-serif;margin-right:auto}
+.sheetTools button,#cancelLineup,#applyLineup {
+  padding:7px 13px;border:1px solid #52769f;background:#132f54;color:#e7f5ff;
+  font:italic 700 17px/1.1 Barlow,sans-serif;text-transform:uppercase
+}
+#cancelLineup,#applyLineup {font-size:20px;padding:11px 18px}
+#applyLineup,.sheetTools button[aria-pressed=true] {background:var(--lime);border-color:var(--lime);color:#09192f}
+.sheetTools button:enabled:hover,#cancelLineup:hover {border-color:var(--lime);color:var(--lime)}
+#applyLineup:hover,.sheetTools button[aria-pressed=true]:hover {background:#ecffbf;color:#09192f}
+.sheetTools button:disabled {opacity:.45;cursor:default}
+.pitchMap button[draggable=true]:enabled {cursor:grab;user-select:none}
+.pitchMap button[draggable=true]:enabled:active {cursor:grabbing}
+.pitchMap.movingPlayer button:enabled {cursor:pointer}
+.pitchMap.movingPlayer button[aria-pressed=false] b {outline:2px dashed #d0faff;outline-offset:2px}
+.pitchMap button.dropHere b,.pitchMap.movingPlayer button:enabled:hover b {
+  background:#fff;color:#081328;box-shadow:0 0 0 5px #affe16bb
+}
+.pitchMap button > * {pointer-events:none}
+.teamSheet:has(.sheetTools) {row-gap:12px}
+.teamSheet .dirFooter span:empty {display:none}
+/* Responsive team sheet
+   Check all four pitch sizes before changing these grid overrides. */
+@media(max-width:840px) {
+  #directoryDialog:has(.sheetTools) header {position:sticky;top:0;z-index:4;background:#0e2241;padding-block:9px}
+  #directoryDialog:has(.sheetTools) {padding-top:0}
+  #directoryDialog:has(.sheetTools) h2 {font-size:31px}
+  #directoryDialog:has(.sheetTools) .sheetActions {margin-left:0}
+  .sheetTools {gap:6px;padding:8px}
+  .sheetTools button {padding:7px 10px}
+  .sheetTools .sheetCount {font-size:15px}
+  #sheetSaveHint {font-size:12px}
+}
+@media(max-width:520px) {
+  .sheetTools label {flex:1 0 55%;justify-content:space-between}
+  .sheetTools .sheetCount {margin-left:auto}
+  .sheetTools button {flex:1 0 auto}
+  #cancelLineup,#applyLineup {font-size:17px;padding:8px 12px}
+  #directoryDialog:has(.sheetTools) header {gap:8px;margin-bottom:10px}
+}
+@media(min-width:841px) and (max-height:820px) {
+  #directoryDialog:has(.sheetTools),#duel:has(#netPicks) {padding:14px 20px}
+  #directoryDialog:has(.sheetTools) header,#duel:has(#netPicks) header {margin-bottom:10px}
+  #directoryDialog:has(.sheetTools) h2,#duel:has(#netPicks) h2 {font-size:34px}
+  #netPicks.teamSheet {--list-h:clamp(219px,35vh,296px);margin-top:8px}
+  #duel:has(#netPicks) .netActions {margin-top:9px}
+  .sheetTools {padding:6px 9px}
+  .pitchMap.splitLines {min-height:332px}
+}

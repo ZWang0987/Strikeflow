@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Strikeflow · Draft click check</title>
+    <link rel="stylesheet" href="../dist/style.css">
+    <link rel="stylesheet" href="../dist/players.css">
+    <link rel="stylesheet" href="../dist/lobby.css">
+    <link rel="stylesheet" href="../dist/squad.css">
+  </head>
+  <body>
+    <main id="app">
+      <section id="overlay">
+        <div class="modal" id="duel">
+          <header>
+            <div>
+              <div class="kicker" id="netStep"></div>
+              <h2 id="netTitle"></h2>
+            </div>
+            <button class="square" id="exit" aria-label="Leave multiplayer">×</button>
+          </header>
+          <div id="netBody"></div>
+          <p id="netStatus" role="status"></p>
+        </div>
+      </section>
+    </main>
+    <script src="../dist/draft.js"></script>
+    <script>
+      // A plain button.click() bypasses overlays. Hit-test the rendered page
+      // before dispatching each click. No player data or network needed.
+      const $ = id => document.querySelector(id);
+      function page(step,title,body) {
+        $('#netStep').textContent=step;
+        $('#netTitle').textContent=title;
+        $('#netBody').innerHTML=body;
+      }
+      function hit(id) {
+        const control=$('#'+id);
+        control.scrollIntoView({block:'center'});
+        const rect=control.getBoundingClientRect();
+        const target=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+        if (!target || !control.contains(target)) throw Error(id+' blocked by '+(target?.className || target?.tagName));
+        target.click();
+      }
+      async function test(){
+        await document.fonts.ready;
+        const state={rev:0,turn:1,stage:'coin',history:[],teams:[[],[]],money:[100,100],
+          limits:[11,11],remaining:30,cap:15,cost:5,bid:null};
+        for (const op of ['heads','tails','first','second']) {
+          if(op==='first') Object.assign(state,{rev:1,stage:'order',face:'tails',call:'tails',winner:1});
+          const calls=[];
+          showDraft({draftState:state,pool:[],host:false},page,()=>{},cmd=>calls.push(cmd));
+          hit('draftHelp');
+          if (!$('#draftPanel .draftExample')) throw Error('Missing worked example');
+          hit('draftHelp');
+          if (!$('#draftPanel').hidden || calls.length) throw Error('Help submitted a choice');
+          hit('exit');
+          hit('draft-'+op);
+          if(calls.length!==1 || calls[0].op!==op || calls[0].rev!==state.rev)
+            throw Error('Missing or duplicate click on '+op);
+        }
+        page('Draft / Browser check','Pass','<p>Help, Close, Heads, Tails and both bid order buttons received their clicks.</p>');
+      }
+      test().catch(error=>{
+        page('Draft / Browser check','Failed','');
+        $('#netStatus').textContent=error.message;
+        console.error(error);
+      });
+    </script>
+  </body>
+</html>

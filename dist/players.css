@@ -1,0 +1,1250 @@
+/* PLAYER EDITOR   /   Home card and workshop
+   This file styles the editor and match setup. The rotating player is drawn in players.js. The
+   roster browser uses squad.css. */
+/* Player workshop. Its compact two-column grid collapses on smaller screens. */
+#homePlayer {
+  font: italic 700 clamp(14px, 1.3vw, 20px) Barlow;
+  color: var(--lime);
+  margin-left: auto;
+  transform: skewX(12deg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 40%;
+}
+#playerLab {
+  width: min(96vw, 1030px);
+  padding: clamp(18px, 3.25vh, 32px) clamp(18px, 3.1vw, 40px);
+  max-height: 96dvh;
+  scrollbar-color: #30558c #08152a;
+}
+#playerLab h2 {
+  font-size: clamp(38px, 6.1vh, 58px);
+}
+#playerLab :is(select, input:not([type='range'])),
+#captain {
+  font:
+    700 19px Barlow,
+    sans-serif;
+  background: #09182e;
+  color: white;
+  min-height: 39px;
+  border: 1px solid #49658b;
+  border-radius: 0;
+  padding: 5px 10px;
+  min-width: 0;
+}
+#playerLab input {
+  width: 100%;
+  user-select: text;
+}
+#playerLab :is(input, select):focus,
+#captain:focus {
+  outline: 2px solid #77daff;
+  outline-offset: 1px;
+}
+#profilePicker,
+.profileSave,
+.fileTools {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+#profileList {
+  width: 165px;
+}
+#playerLab .square {
+  height: 40px;
+  width: 40px;
+}
+.slab,
+#presetRow button {
+  font: italic 700 18px Barlow;
+  text-transform: uppercase;
+  border: 1px solid #5279a7;
+  background: #102d55;
+  padding: 7px 17px;
+}
+.slab:hover,
+#presetRow button:hover {
+  border-color: white;
+}
+#playerLab button:disabled,
+#playerLab select:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+/* Creation grid
+   Leave the preview visible while the controls scroll. Check the grid at narrow widths after
+   changing its column sizes. */
+.creationGrid {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  gap: clamp(24px, 3.2vw, 44px);
+  margin-top: clamp(12px, 2.5vh, 24px);
+}
+.identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.playerStage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 68%, #2b7fff 0%, #0f389e 43%, #071b4f 85%), #071c54;
+  min-height: 220px;
+  flex: 1;
+  border: 1px solid #3a6fc2;
+  box-shadow: inset 0 -40px 30px #010c21c9;
+}
+.playerStage:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(128deg, transparent 0 22px, #c9faff1a 22px 23px);
+  mask-image: linear-gradient(45deg, black, transparent 65%, black);
+}
+#ghostNumber {
+  position: absolute;
+  inset: 0;
+  line-height: 1;
+  text-align: center;
+  font: italic 700 clamp(178px, 27vh, 265px) / 0.9 Barlow;
+  color: #3e76f44d;
+  -webkit-text-stroke: 1px #63a2ff9e;
+  letter-spacing: -0.035em;
+}
+#kitView {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.playerStage button {
+  position: absolute;
+  top: 46%;
+  height: 45px;
+  width: 36px;
+  font: 36px/0.8 Arial;
+  color: #b8deff;
+}
+.playerStage button:hover {
+  color: var(--lime);
+}
+#turnLeft {
+  left: 2%;
+}
+#turnRight {
+  right: 2%;
+}
+#previewName {
+  position: absolute;
+  inset: auto 0 2%;
+  text-align: center;
+  font: italic 700 20px Barlow;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  text-shadow: 0 2px 5px #021124;
+}
+.identityFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  gap: 10px;
+  margin: 12px 0 9px;
+}
+.identity label,
+.swatches span,
+/* Identity and swatches
+   Keep a visible selected state for the active color. Actual material colors are in stats.js. */
+#captainRow label {
+  font: 700 16px Barlow;
+  text-transform: uppercase;
+  color: #d4e4ff;
+  letter-spacing: 0.035em;
+}
+.identity label input {
+  display: block;
+  margin-top: 5px;
+}
+.swatches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 34px;
+}
+.swatches span {
+  width: 50px;
+}
+.swatches button {
+  display: block;
+  width: clamp(21px, 2vw, 26px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 1px solid #bad8ff77;
+  box-shadow: inset 0 -4px 6px #0003;
+}
+.swatches button[aria-pressed='true'] {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.swatches button:hover {
+  border-color: white;
+}
+.trainingStats {
+  min-width: 0;
+}
+.pointHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: italic 700 18px Barlow;
+  text-transform: uppercase;
+  color: #c5dcff;
+}
+.pointHeader h3 {
+  color: white;
+  font: italic 700 31px Barlow;
+  margin: 0;
+}
+#remaining {
+  font: italic 700 34px Barlow;
+  color: var(--lime);
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+#shapeHint {
+  margin: 8px 0 12px;
+  color: #bcd8fa;
+  font: 16px/1.25 Barlow;
+}
+/* Presets and ratings
+   Reserve width for three-digit ratings. Slider limits are set in JavaScript. */
+#presetRow {
+  flex-wrap: wrap;
+  display: flex;
+  gap: 7px;
+  margin: 12px 0 5px;
+}
+#presetRow button {
+  font-size: 17px;
+  flex: 1;
+  padding: 7px 3px;
+  transform: skew(-7deg);
+}
+#presetRow button[aria-pressed='true'] {
+  background: #1758fa;
+  box-shadow: inset 0 -2px #52dfff;
+  border-color: #589aff;
+}
+.ratingRow {
+  display: grid;
+  grid-template-columns: 36% 29px 1fr 29px 43px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #699ad438;
+  min-height: clamp(57px, 7.45vh, 74px);
+  padding: 6px 0;
+}
+.ratingRow label {
+  font: italic 700 20px Barlow;
+  text-transform: uppercase;
+}
+.ratingRow small {
+  display: block;
+  margin-top: 3px;
+  text-transform: none;
+  font: 700 15px/1.22 Barlow;
+  color: #a9c6ea;
+}
+.ratingRow output {
+  text-align: right;
+  font: italic 700 26px Barlow;
+  color: #e7f5ff;
+}
+.ratingRow button {
+  font: 700 21px Barlow;
+  width: 29px;
+  height: 29px;
+  border: 1px solid #53769e;
+  background: #142e52;
+  line-height: 1;
+}
+.ratingRow button:enabled:hover {
+  background: #2066f6;
+}
+.ratingRow input[type='range'] {
+  appearance: none;
+  min-width: 0;
+  margin: 0;
+  display: block;
+  height: 26px;
+  cursor: pointer;
+  background: linear-gradient(to right, #28a6ff var(--progress), #234365 var(--progress)) no-repeat
+    center/100% 7px;
+}
+.ratingRow input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--lime);
+  height: 18px;
+  width: 10px;
+  border: 1px solid #152540;
+  transform: skew(-7deg);
+}
+.ratingRow input::-moz-range-thumb {
+  background: var(--lime);
+  height: 18px;
+  width: 10px;
+  border: 1px solid #152540;
+}
+#linkHint {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+  color: #86d8ff;
+  font: 700 16px/1.2 Barlow;
+  align-items: center;
+}
+#linkHint svg {
+  flex: none;
+  font-size: 20px;
+}
+#playerMessage {
+  color: var(--lime);
+  font: 700 16px/1.2 Barlow;
+  min-height: 22px;
+  margin: 12px 0 3px;
+}
+#playerMessage.warning {
+  color: #ffb3a8;
+}
+#playerLab footer {
+  border-top: 1px solid #6694c25c;
+  padding-top: 16px;
+}
+#playerLab footer button:not(.done) {
+  font: 700 17px Barlow;
+  color: #c5dbf8;
+  padding: 8px 0;
+}
+#playerLab footer button:not(.done):hover {
+  color: white;
+}
+#playerLab footer #deleteProfile {
+  color: #ff9eab;
+}
+.profileSave {
+  gap: 24px;
+}
+#captainRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+#captainRow label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#captain {
+  width: 147px;
+}
+#withTeam {
+  accent-color: var(--lime);
+  width: 18px;
+  height: 18px;
+}
+/* Compact editor
+   Check the later media rules too. At equal specificity the last matching declaration wins. */
+@media (max-height: 755px) {
+  #playerLab {
+    padding-block: 16px;
+  }
+  .ratingRow {
+    min-height: 54px;
+    padding: 4px 0;
+  }
+  #playerLab footer {
+    padding-top: 10px;
+  }
+  .identityFields {
+    margin: 6px 0;
+  }
+  .swatches {
+    min-height: 31px;
+  }
+}
+@media (max-width: 850px) {
+  .ratingRow {
+    gap: 6px;
+    grid-template-columns: 34% 27px 1fr 27px 38px;
+  }
+  #playerLab {
+    padding-inline: 18px;
+  }
+  .creationGrid {
+    gap: 20px;
+  }
+  .ratingRow output {
+    font-size: 22px;
+  }
+  #profilePicker {
+    gap: 7px;
+  }
+  .swatches span {
+    width: 40px;
+  }
+}
+@media (max-width: 735px) {
+  .creationGrid {
+    grid-template-columns: 1fr;
+  }
+  #playerLab header,
+  #playerLab footer {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  #profilePicker {
+    width: 100%;
+  }
+  #profileList {
+    flex: 1;
+    width: auto;
+  }
+  .identity {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    column-gap: 15px;
+    align-items: center;
+  }
+  .playerStage {
+    grid-row: span 2;
+    width: 100%;
+    height: 100%;
+    min-height: 190px;
+  }
+  .identityFields {
+    grid-template-columns: minmax(0, 1fr) 58px;
+  }
+  #ghostNumber {
+    font-size: 120px;
+  }
+  .swatches button {
+    width: 19px;
+  }
+  .swatches {
+    gap: 3px;
+  }
+  #presetRow button {
+    font-size: 15px;
+  }
+  .ratingRow {
+    grid-template-columns: 31% 24px 1fr 24px 34px;
+  }
+  .ratingRow button {
+    width: 24px;
+  }
+  .ratingRow label {
+    font-size: 17px;
+  }
+  .profileSave {
+    margin-left: auto;
+  }
+}
+@media (max-width: 465px) {
+  .identity {
+    display: flex;
+    gap: 5px;
+  }
+  .identityFields,
+  #palette {
+    width: 100%;
+  }
+  .playerStage {
+    height: 222px;
+    min-height: 222px;
+  }
+  #profilePicker .slab {
+    padding-inline: 7px;
+  }
+}
+
+/* Formation controls stay inside the grid. Only the home and overlay sections fill the window. */
+#setup {
+  width: min(1070px, 96vw);
+  padding: clamp(16px, 3vh, 34px) clamp(20px, 3vw, 38px);
+  scrollbar-color: #3b679f #09182e;
+}
+#setup h2 {
+  font-size: clamp(38px, 5vh, 54px);
+}
+#setup h3 {
+  margin: 14px 0 8px;
+}
+#setup .options button {
+  font-size: clamp(19px, 2.85vh, 26px);
+  height: clamp(36px, 5.2vh, 49px);
+}
+.matchGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 3.2vw, 50px);
+  margin: 10px 0 16px;
+}
+#tactics {
+  position: static;
+  width: auto;
+  height: auto;
+}
+.matchConfig,
+.startingXI {
+  min-width: 0;
+}
+#setup #pitchPreview {
+  margin-top: 16px;
+  padding: 10px;
+  gap: 16px;
+  background: #10284b;
+}
+#setup #mini {
+  width: 43%;
+  height: auto;
+  position: static;
+}
+#setup #dimensions {
+  font-size: clamp(22px, 3.5vh, 34px);
+}
+#shapeHint,
+#setup #brief,
+.sheetHint,
+#fitKey {
+  color: #b2cfee;
+  font:
+    700 16px/1.3 Barlow,
+    sans-serif;
+}
+#brief {
+  margin-bottom: 0;
+}
+/* Squad heading and slots
+   Position fit is calculated in stats.js. Keep secondary and off-position color selectors
+   aligned with their data attributes. */
+.squadHeading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 13px 0 7px;
+}
+#setup .squadHeading h3 {
+  margin: 0 auto 0 0;
+}
+.squadHeading button {
+  color: #8bdfff;
+  font: italic 700 17px Barlow;
+  text-transform: uppercase;
+}
+.squadHeading button:disabled {
+  color: #627a9b;
+  cursor: default;
+}
+.squadHeading button:hover:enabled {
+  color: white;
+}
+#positions {
+  margin-top: 12px;
+  max-height: clamp(200px, 40vh, 530px);
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-color: #3872b5 #08172c;
+}
+.lineSlot {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 64px 46px;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid #304767;
+  font: 700 16px Barlow;
+}
+.lineSlot strong {
+  color: #73d4ff;
+  font: italic 700 19px Barlow;
+}
+.lineSlot span,
+.lineSlot b {
+  text-align: right;
+}
+.lineSlot b {
+  color: #89a2bf;
+}
+.lineSlot b[data-fit='1'] {
+  color: var(--lime);
+}
+.lineSlot b[data-fit='0.97'] {
+  color: #ffcd79;
+}
+.lineSlot b[data-fit='0.9'] {
+  color: #ff988f;
+}
+.lineSlot select,
+#playerLab select {
+  appearance: none;
+  min-width: 0;
+  border: 1px solid #42638e;
+  color: white;
+  padding: 6px 28px 6px 10px;
+  font: 700 17px Barlow;
+  background:
+    linear-gradient(45deg, transparent 50%, #9ccaff 51%) right 14px center/5px 5px no-repeat,
+    linear-gradient(135deg, #9ccaff 50%, transparent 51%) right 9px center/5px 5px no-repeat,
+    #0a2040;
+}
+option {
+  background: #071932;
+}
+#fitKey {
+  margin: 10px 0 12px;
+  color: #88b3e4;
+}
+#manageSquad {
+  font-size: 16px;
+}
+.setupBottom {
+  display: grid;
+  grid-template-columns: 1fr 34%;
+  align-items: center;
+  gap: 18px;
+  border-top: 1px solid #44658980;
+  padding: 16px 0 0;
+}
+#setup .quick {
+  font-size: 14px;
+  padding: 0;
+  border: 0;
+}
+#setup .choice {
+  margin: 0 auto;
+}
+#playerLab {
+  width: min(1120px, 96vw);
+}
+.creationGrid {
+  grid-template-columns: minmax(255px, 31%) minmax(0, 1fr);
+}
+.trainingStats {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Tabs and category lists
+   Maintain keyboard focus indicators. Scroll the list within the panel so save controls remain
+   visible. */
+.labTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 3px 0 16px;
+}
+.labTabs button,
+.chipGrid button,
+.roleGrid button,
+#quirks button {
+  background: #102949;
+  color: white;
+  min-height: 42px;
+  font: italic 700 19px Barlow;
+  border: 1px solid #36608f;
+  padding: 7px;
+  text-transform: uppercase;
+}
+.labTabs button {
+  flex: 1;
+  transform: skew(-8deg);
+}
+.trainingStats button:hover {
+  border-color: #a8d8ff;
+}
+.trainingStats button[aria-pressed='true'] {
+  background: #164fd6;
+  border-color: #68c1ff;
+  box-shadow: inset 0 -3px #7ee6ff;
+}
+#playerLab [data-sheet] {
+  max-height: clamp(360px, 57vh, 630px);
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: #3872b5 #08172c;
+  padding: 0 8px 5px 0;
+}
+#playerLab [data-sheet='ratings'] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: clamp(360px, 57vh, 630px);
+}
+#playerLab [data-sheet] > h3 {
+  font: italic 700 28px Barlow;
+  margin: 6px 0;
+  color: white;
+  text-transform: uppercase;
+}
+#overall {
+  font-size: 18px;
+  color: #73d4ff;
+  margin-left: 6px;
+}
+#ratingList {
+  overflow: auto;
+  padding-right: 10px;
+  min-height: 155px;
+  scrollbar-color: #3973b0 #0a1e36;
+}
+#playerLab .ratingRow {
+  min-height: 56px;
+  grid-template-columns: 36% 29px minmax(30px, 1fr) 29px 56px;
+}
+#playerLab .ratingRow label {
+  font-size: 18px;
+}
+.ratingRow output[data-grade='elite'],
+.gradeScale b {
+  color: var(--lime);
+}
+.ratingRow output[data-grade='a'],
+.gradeScale span {
+  color: #66d9ff;
+}
+.gradeScale {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin: 5px 0 4px;
+  font: 700 15px Barlow;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #c1dafa;
+}
+#playerLab input[type='range'] {
+  background:
+    linear-gradient(to right, transparent 49.8%, #d9efff 49.9% 50.35%, transparent 50.45%) no-repeat
+      center/100% 14px,
+    linear-gradient(to right, #28a6ff var(--progress), #234365 var(--progress)) no-repeat center/100% 7px;
+}
+#playerLab .playerStage {
+  max-height: 460px;
+}
+.roleGrid,
+.chipGrid {
+  display: grid;
+  gap: 8px;
+  margin: 12px 2px 22px;
+}
+.roleGrid {
+  grid-template-columns: repeat(6, 1fr);
+}
+.chipGrid {
+  grid-template-columns: repeat(3, 1fr);
+}
+/* Native summaries can be opened with a click, Enter or Space. */
+#quirks {margin:12px 2px}
+#quirks .traitItems {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,196px),1fr));gap:8px;
+  margin:8px 0 14px
+}
+.skillCategory {margin:0 0 8px;min-width:0}
+.skillTitle {
+  display:flex;align-items:center;gap:10px;min-height:34px;padding:6px 10px;
+  list-style:none;cursor:pointer;user-select:none;color:#eaf7ff;background:#112f54;
+  font:italic 700 18px/1.12 Barlow,sans-serif;text-transform:uppercase;
+  border-left:3px solid #6498ce
+}
+.skillTitle::-webkit-details-marker {display:none}
+.skillTitle::before {
+  content:'';flex:none;width:7px;height:7px;border-right:2px solid #98ceff;
+  border-bottom:2px solid #98ceff;transform:rotate(-45deg)
+}
+.skillCategory[open] > .skillTitle {border-left-color:var(--lime)}
+.skillCategory[open] > .skillTitle::before {transform:translateY(-2px) rotate(45deg)}
+.skillTitle:hover,.skillTitle:focus-visible {background:#1e4474}
+.skillTitle:focus-visible {outline:2px solid white;outline-offset:-2px}
+.skillCount {margin-left:auto;font:700 15px/1.1 Barlow,sans-serif;text-transform:none;color:#b9d5f8}
+.skillCount.hasTraits,#adaptableFitHint,#equippedCount {color:var(--lime)}
+.trainingStats .pointHeader {gap:6px 10px;flex-wrap:wrap}
+.trainingStats .foldSkills {
+  font:700 16px/1.1 Barlow,sans-serif;color:#b4e0ff;
+  background:#102845;padding:5px 10px;border:1px solid #4472a1
+}
+.trainingStats .foldSkills:is(:hover,:focus-visible) {color:#fff;border-color:var(--lime)}
+#playerLab [data-sheet='traits'] .pointHeader {margin-bottom:6px}
+#playerLab [data-sheet='traits'] .pointHeader h3 {font-size:27px}
+#quirks button {
+  text-align: left;
+  padding: 11px 14px;
+}
+.roleGrid small,
+#quirks small {
+  display: block;
+  font: 700 15px/1.25 Barlow;
+  color: #bfd9fb;
+  text-transform: none;
+  margin-top: 4px;
+}
+#quirks button[aria-pressed='true'] small,
+.roleGrid button[aria-pressed='true'] small {
+  color: white;
+}
+#quirks button[aria-pressed='true']:before {
+  content: '✓ ';
+  color: var(--lime);
+}
+#moveset label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 1px;
+  font: italic 700 21px Barlow;
+  text-transform: uppercase;
+  border-bottom: 1px solid #304767;
+}
+#moveset select {
+  width: 55%;
+}
+/* Short and narrow windows
+   Check both height and width rules when changing the preview or the tab bar. */
+@media (max-height: 780px) {
+  #setup .matchGrid {
+    margin: 2px 0 10px;
+  }
+  #setup h3 {
+    margin-top: 8px;
+  }
+  #setup #mini {
+    max-width: 132px;
+  }
+  #setup #pitchPreview {
+    padding: 7px;
+  }
+  #positions {
+    max-height: 35vh;
+  }
+  #playerLab .ratingRow {
+    min-height: 50px;
+  }
+  #playerLab .labTabs {
+    padding-bottom: 8px;
+  }
+  #playerLab .creationGrid {
+    margin-top: 12px;
+  }
+  #playerLab .playerStage {
+    min-height: 195px;
+  }
+  #playerLab #linkHint {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 860px) {
+  .creationGrid {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .roleGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #playerLab .ratingRow {
+    gap: 4px;
+    grid-template-columns: 32% 27px minmax(28px, 1fr) 27px 48px;
+  }
+  #playerLab .ratingRow output {
+    font-size: 20px;
+  }
+  #playerLab .ratingRow small {
+    font-size: 14px;
+  }
+  .labTabs button {
+    font-size: 16px;
+  }
+  #setup .matchGrid {
+    gap: 20px;
+  }
+  #setup .lineSlot {
+    grid-template-columns: 32px minmax(0, 1fr) 53px 35px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 735px) {
+  #setup .matchGrid,
+  .creationGrid,
+  .setupBottom {
+    display: flex;
+    flex-direction: column;
+  }
+  #setup .choice {
+    width: 98%;
+  }
+  #setup .quick {
+    display: none;
+  }
+  .creationGrid {
+    gap: 12px;
+  }
+  .chipGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #playerLab [data-sheet='ratings'] {
+    height: 490px;
+    max-height: none;
+  }
+  .pointHeader h3,
+  #remaining {
+    font-size: 24px;
+  }
+  #playerLab .labTabs {
+    gap: 4px;
+  }
+  .labTabs button {
+    font-size: 15px;
+    padding: 5px 4px;
+  }
+  #playerLab .ratingRow {
+    grid-template-columns: 32% 26px minmax(25px, 1fr) 26px 42px;
+  }
+  #playerLab .ratingRow label {
+    font-size: 16px;
+  }
+  #playerLab .ratingRow button {
+    width: 25px;
+  }
+  #playerLab .roleGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #playerLab .identity {
+    display: grid;
+  }
+}
+
+/* Keep the avatar and tabs stationary as the contents change. */
+@media (min-width: 736px) {
+  #playerLab [data-sheet] {
+    height: clamp(360px, 57vh, 630px);
+  }
+  .lineSlot {
+    padding: 2px 0;
+  }
+  .lineSlot select {
+    padding-block: 4px;
+    line-height: 1.15;
+    min-height: 29px;
+  }
+  #positions {
+    max-height: clamp(210px, 42vh, 450px);
+  }
+}
+@media (min-width: 736px) and (max-height: 800px) {
+  #setup {
+    max-height: 97dvh;
+    padding-block: 15px;
+  }
+  #setup #pitchPreview {
+    margin-top: 8px;
+  }
+  #setup #brief,
+  #shapeHint {
+    font-size: 15px;
+  }
+  .setupBottom {
+    padding-top: 11px;
+  }
+  #setup .quick {
+    font-size: 13px;
+  }
+}
+@media (min-width: 736px) and (min-height: 801px) {
+  #positions {
+    max-height: 420px;
+  }
+}
+
+.scaleGuide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 17px;
+  align-items: center;
+  margin: 4px 0;
+  padding: 9px 11px;
+  background: #12305a88;
+  border-left: 3px solid #63dcff;
+  color: #daebff;
+  font: 700 16px/1.15 Barlow;
+}
+.scaleGuide b {
+  color: #78e2ff;
+  margin-right: 3px;
+}
+.scaleGuide span:last-of-type b {
+  color: var(--lime);
+}
+.scaleGuide div {
+  font-size: 15px;
+  color: #b9d2f4;
+  flex-basis: 100%;
+}
+#playerLab #ratingList {
+  min-height: 95px;
+}
+@media (max-height: 770px), (max-width: 890px) {
+  .scaleGuide {
+    font-size: 14px;
+    gap: 4px 10px;
+    padding: 5px;
+  }
+  .scaleGuide div {
+    font-size: 14px;
+  }
+  #remaining {
+    font-size: 22px;
+  }
+}
+@media (max-width: 900px) {
+  #playerLab [data-sheet='ratings'] {
+    min-height: 470px;
+    max-height: none;
+  }
+}
+
+/* Master roster dialog
+   Leave room for file names, warnings and the action row. Keep the status text visible at the
+   smallest height. */
+#masterDialog {
+  width: min(94vw, 650px);
+  max-height: 92dvh;
+  overflow: auto;
+  background: linear-gradient(125deg, #102c51, #050f21 87%);
+  color: #f3f8ff;
+  padding: clamp(18px, 4vh, 36px);
+  border: 1px solid #6487ac;
+  border-top: 4px solid var(--lime);
+  margin: auto;
+  font:
+    15px/1.45 Arial,
+    sans-serif;
+}
+#masterDialog::backdrop {
+  background: #010714cc;
+}
+#masterDialog h2 {
+  font-size: clamp(32px, 5vh, 54px);
+}
+#masterDialog p {
+  color: #c6d8ee;
+  margin: 15px 0;
+}
+.masterTools,
+.masterLine,
+#masterDialog header,
+.gameOption {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.masterLine,
+#masterDialog header,
+.gameOption {
+  justify-content: space-between;
+}
+#masterDialog button {
+  cursor: pointer;
+}
+#masterDialog .slab,
+#masterDialog .done {
+  font:
+    italic 700 17px Barlow,
+    sans-serif;
+  padding: 8px 12px;
+  min-height: 38px;
+}
+#masterDialog :disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#masterCard {
+  padding: 16px;
+  margin: 18px 0;
+  background: #06152c;
+  border: 1px solid #658bbc55;
+}
+#masterCard hr {
+  border: 0;
+  border-top: 1px solid #496384;
+  margin: 16px 0;
+}
+#masterCard label {
+  display: block;
+  margin: 8px 0;
+}
+#masterCard input {
+  accent-color: var(--lime);
+}
+#masterPlayer {
+  flex: 1;
+  min-width: 120px;
+}
+#masterPlayer,
+.gameOption select {
+  padding: 7px 12px;
+  background: #0d274d;
+  color: white;
+  border: 1px solid #6185ad;
+  font: 700 17px Barlow;
+}
+#masterState,
+#masterStatus {
+  overflow-wrap: anywhere;
+  color: var(--lime);
+}
+#masterStatus.problem {
+  color: #ff9eab;
+}
+#playerLab #masterOpen {
+  color: #86dfff;
+}
+#playerLab #masterOpen.linked {
+  color: var(--lime);
+}
+#playerLab footer,
+.fileTools {
+  flex-wrap: wrap;
+}
+.gameOption {
+  margin-top: 14px;
+  font: italic 700 21px Barlow;
+  text-transform: uppercase;
+}
+.gameOption select {
+  min-width: 126px;
+}
+
+/* Two compact pickers leave space for the starting lineup on laptops. */
+.planGrid { display: flex; gap: 12px; }
+#setup .planGrid label {
+  flex: 1; min-width: 0; display: grid; gap: 5px;
+  font: 700 16px Barlow,sans-serif; letter-spacing: .065em; color: #b8d1f7;
+}
+#setup .planGrid select {
+  width: 100%; min-width: 0; cursor: pointer; font: italic 700 21px Barlow,sans-serif;
+  padding: 5px 9px; border-color: #476eab; background-color: #102b54;
+}
+#setup .planGrid select:focus-visible { outline: 2px solid var(--lime); }
+#setup #shapeHint { margin: 7px 0 0; }
+#setup #planHint { margin-top: 4px; color: #83e6ff; }
+/* Switching sides changes the selectors and the lineup together. Keep
+   both summaries visible so users can verify the matchup before kickoff. */
+#lineupSides { display: flex; gap: 8px; margin-top: 12px; }
+/* Team selection
+   Check switching between the user and CPU, including the opposing team accent. */
+#lineupSides button {
+  --accent: #76d9ff; --active-team: #164fc5;
+  display: flex; flex: 1; flex-wrap: wrap; gap: 4px 8px; align-items: center;
+  justify-content: space-between; background: #0a1d37;
+  border: 1px solid #3b587e; border-bottom: 3px solid #3b587e;
+  text-transform: uppercase; padding: 9px 12px; color: var(--accent);
+  font: italic 700 21px/1.1 Barlow,sans-serif;
+}
+#lineupSides #editCPU { --accent: #ffa7b6; --active-team: #ab1f43; }
+#lineupSides button[aria-pressed=true] {
+  background: var(--active-team); border-color: var(--accent); color: white;
+}
+#lineupSides small { font: 700 16px Barlow,sans-serif; white-space: nowrap; }
+#lineupSides button:hover { border-color: white; }
+#lineupSides button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+#setup.editingCPU #pitchPreview, #directoryDialog.cpuPicker { border-color: #f75271; }
+#setup.editingCPU .lineSlot strong, #setup.editingCPU #planHint,
+#setup.editingCPU .squadHeading button:enabled, #setup.editingCPU #rivalTactics label { color: #ffa7b6; }
+#setup.editingCPU .squadHeading button:hover:enabled { color: white; }
+#setup.editingCPU #positions { scrollbar-color: #ae3757 #08172c; }
+#setup.editingCPU #rivalTactics select { background-color: #41172c; border-color: #a54b68; }
+@media (max-width: 930px) {
+  #lineupSides button { padding: 8px; font-size: 18px; }
+  #lineupSides small { font-size: 14px; }
+}
+@media (max-height: 820px) and (min-width: 736px) {
+  #setup .planGrid label { margin-top: 8px; }
+  #setup .matchGrid { margin: 0 0 10px; }
+  #setup #mini { width: 32%; }
+  #setup #pitchPreview { padding: 6px 10px; }
+  #setup #planHint { font-size: 15px; }
+}
+
+/* Training keeps one named keeper across pitch sizes and drills. */
+.keeperHeader {display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+#setup .keeperHeader h3 {margin:0}
+.keeperHeader label {font:700 16px Barlow;color:#c6dbf9;display:flex;align-items:center;gap:7px;cursor:pointer}
+.keeperHeader input {width:17px;height:17px;accent-color:var(--lime)}
+/* Training keeper
+   Allow long keeper names and an unassigned slot. Match the portrait crop to the button. */
+#chooseKeeper {width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 15px;
+  background:linear-gradient(106deg,#19335b,#08182f);border:1px solid #52759f;color:#fff;}
+#chooseKeeper:enabled:hover {border-color:#90ecff;background:#154096}
+#chooseKeeper:disabled {opacity:.55}
+#chooseKeeper b {font:italic 700 22px Barlow;text-transform:uppercase}
+#chooseKeeper small {display:block;color:#bdd5f7;font:700 16px Barlow}
+.gloveMark {padding:8px 10px;background:#ccff43;color:#0d2045;transform:skew(-9deg);font:italic 700 22px Barlow}
+.keeperChange {margin-left:auto;color:#8ae4ff;font:italic 700 17px Barlow;text-transform:uppercase}
+#setup #drills .options button {font-size:clamp(16px,2.45vh,22px);padding-inline:4px}
+#keeperSetup:not([hidden]) ~ #positions {max-height:clamp(120px,25vh,315px)}
+
+/* The portrait, gallery and match share the same model and colour ramps. */
+#portrait {top:9px;right:10px;min-width:86px;width:auto;height:28px;padding:0 10px;background:#061639e3;
+  color:#c8efff;font:italic 700 15px Barlow;letter-spacing:.6px;text-transform:uppercase;border:1px solid #4f8ac4}
+#portrait:hover,#portrait[aria-pressed=true] {border-color:var(--lime);color:var(--lime)}
+.playerStage {background:radial-gradient(ellipse at 50% 50%, #2054aa, #0a224a 72%, #06132b)}
+.playerStage:before {background:linear-gradient(118deg,transparent 38%,#1f67b744 38% 47%,transparent 47%)}
+#previewName {text-shadow:0 2px 5px #021124,0 0 9px #021124}
+#haircuts {grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px}
+#haircuts button {padding:0 0 6px;display:grid;align-content:end;justify-items:center;font:italic 700 15px Barlow;
+ background:linear-gradient(150deg,#19365c,#0a1c34)}
+#haircuts button[aria-pressed=true] {border-color:var(--lime);box-shadow:inset 0 -3px var(--lime);color:var(--lime);background:#103d82}
+#haircuts button:hover {border-color:#8ae4ff}
+/* Hairstyle thumbnails
+   Adjust the preview cell and its canvas together. Hair geometry is in models.js. */
+#haircuts canvas {position:static;width:68px;height:58px;display:block;margin:1px auto 4px}
+.styleHeader {display:flex;justify-content:space-between;align-items:center}
+.styleHeader h3 {margin:8px 0}
+#currentCut,#clearGear {font:italic 700 17px Barlow;color:#88e1ff;text-transform:uppercase}
+#kitAccent,#hairTint {justify-content:flex-start;gap:clamp(6px,1vw,14px);padding:5px 4px;flex-wrap:wrap}
+.trainingStats .swatches button[aria-pressed=true] {background:var(--swatch);box-shadow:none}
+#palette .moreHair {font:700 19px Barlow;background:#1e4677;color:#d6f2ff}
+#palette .swatches {gap:3px}
+#palette .swatches button {flex:0 1 25px;min-width:14px}
+#builds {grid-template-columns:repeat(4,1fr)}
+#accessories button,#builds button {font-size:17px}
+@media(max-width:800px){#builds,#accessories {grid-template-columns:repeat(2,1fr)}}
+
+
+/* Identity and team colors carry through from a roster pick to kickoff. */
+canvas.squadPortrait {position:static;inset:auto;pointer-events:none;width:48px;height:50px;display:block;flex:none}
+#homePlayer {display:flex;align-items:center;gap:4px;max-width:46%}
+#homePlayer span {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#homePlayer .squadPortrait {width:clamp(29px,3.25vw,53px);height:auto}
+#chooseKeeper .gloveMark:has(canvas) {padding:0;background:linear-gradient(130deg,#2e569e,#0a2146);border-left:3px solid var(--lime)}
+.gloveMark canvas {transform:skew(9deg)}
+#menu .choice:not(.prime) {border-left:3px solid #58b0ed;box-shadow:inset 0 -1px 0 #81c2ff30,0 4px 14px #01081f66}
+#menu .choice:not(.prime):is(:hover,:focus-visible,.active) {border-left-color:var(--lime);background:linear-gradient(100deg,#123d84,#081936)}
+#menu .choice:not(.prime) svg {color:#8fddff}
+#menu .choice:not(.prime):is(:hover,:focus-visible,.active) svg {color:var(--lime)}
+@media (max-width:810px),(max-height:530px){#homePlayer canvas {display:none}}
+
+#kitView { pointer-events:auto; cursor:grab; touch-action:none; }
+#kitView.turning {cursor:grabbing}
+#previewName {pointer-events:none;bottom:7%}
+.turnHint {position:absolute;left:0;right:0;bottom:2%;font:700 13px Barlow;letter-spacing:.07em;color:#badeff;pointer-events:none;text-align:center;text-transform:uppercase}
+.playerStage:has(#portrait[aria-pressed=true]) #previewName {display:none}
+@media(max-height:710px) { .turnHint {display:none} #previewName {bottom:2%} }

@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+  <!-- STRIKEFLOW   /   Page structure
+     Edit visible labels here. Keep ids, data attributes, input values and script order aligned
+     with the JavaScript. For gameplay use tuning.js. For colors and spacing use the four CSS
+     files. -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Strikeflow • Anime Soccer · v35</title>
+    <meta name="theme-color" content="#030b1c" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="preload" href="arena.png" as="image" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="players.css" />
+    <link rel="stylesheet" href="lobby.css" />
+    <link rel="stylesheet" href="squad.css" />
+  </head>
+  <body>
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path d="M5 3L21 12 5 21Z" stroke-linejoin="round" fill="currentColor" />
+        </symbol>
+        <symbol id="cone" viewBox="0 0 24 24">
+          <path d="M4.8 18.3 10 3h4l5.2 15.3M8 9h8m-9.8 5h11.6M2 18.3h20V21H2Z" />
+        </symbol>
+        <symbol id="jersey" viewBox="0 0 24 24">
+          <path d="M8 3 2 6l1 6 3-1v11h12V11l3 1 1-6-6-3a4.1 4.1 0 0 1-8 0Z" />
+        </symbol>
+        <symbol id="keys" viewBox="0 0 24 24">
+          <rect x="1" y="5" width="22" height="14" rx="2" />
+          <path
+            d="M5 9h.2M8.5 9h.2M12 9h.2M15.5 9h.2M19 9h.2M5 12h.2M8.5 12h.2M12 12h.2M15.5 12h.2M19 12h.2M8 15.5h8"
+          />
+        </symbol>
+        <symbol id="volume" viewBox="0 0 24 24">
+          <path d="M3 9v6h4l5 4V5L7 9ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+        </symbol>
+        <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9ZM16 9l6 6m-6 0 6-6" /></symbol>
+        <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></symbol>
+        <symbol id="small" viewBox="0 0 24 24"><path d="M9 3V9H3m18 0h-6V3M3 15h6v6m6 0v-6h6" /></symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path d="M6 4h3v16H6ZM15 4h3v16h-3Z" fill="currentColor" />
+        </symbol>
+        <symbol id="again" viewBox="0 0 24 24"><path d="M4 11a8.4 8.4 0 1 1 1.8 6M4 4v7h6" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></symbol>
+        <symbol id="home" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3Z" /></symbol>
+      </defs>
+    </svg>
+    <!-- Match surface and pointer capture
+       The game draws the pitch and scoreboard on the canvas. main.js handles the mouse prompt
+       and keyboard focus. -->
+    <main id="app">
+      <div id="mousePrompt" hidden>
+        <button id="lockAgain">Click to capture mouse</button>
+        <span id="lockStatus" role="status"></span>
+        <button id="freeMouse">Play unlocked</button>
+      </div>
+      <canvas id="field" hidden aria-label="Soccer pitch"></canvas>
+      <!-- Home screen
+         Keep data-action values aligned with act in main.js. The stadium image and menu
+         styling are in style.css. -->
+      <section id="homeScreen" aria-label="Main menu">
+        <div id="smears" aria-hidden="true"></div>
+        <div class="stack">
+          <h1><img src="logo.svg" alt="Strikeflow" draggable="false" /></h1>
+          <nav id="menu">
+            <button data-action="match" class="choice prime">
+              <span
+                ><svg><use href="#play" /></svg>Play match</span
+              ><i></i>
+            </button>
+            <button data-action="duel" class="choice">
+              <span
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="9" cy="7" r="3" />
+                  <path d="M2 20v-2c0-7 14-7 14 0v2M15 4c5 0 5 6 0 6M17 13q5 1 5 7" />
+                </svg>
+                Multiplayer</span
+              >
+            </button>
+            <button data-action="practice" class="choice">
+              <span
+                ><svg><use href="#cone" /></svg>Training</span
+              >
+            </button>
+            <button data-action="players" class="choice">
+              <span
+                ><svg><use href="#jersey" /></svg>My players</span
+              ><strong id="homePlayer"></strong>
+            </button>
+            <button data-action="controls" class="choice">
+              <span
+                ><svg><use href="#keys" /></svg>Controls</span
+              >
+            </button>
+          </nav>
+        </div>
+        <div id="navigator"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>Enter</kbd> Select</div>
+      </section>
+      <!-- In-game buttons
+         Keep accessible names and keyboard equivalents when changing icons. -->
+      <div id="hudButtons">
+        <button class="square" id="sound" aria-label="Mute audio" title="Mute audio">
+          <svg><use href="#volume" /></svg>
+        </button>
+        <button class="square" id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <svg><use href="#full" /></svg>
+        </button>
+        <button class="square" id="pauseButton" aria-label="Pause" title="Pause" hidden>
+          <svg><use href="#pause" /></svg>
+        </button>
+      </div>
+      <div id="peerWait" hidden>Match paused by opponent</div>
+      <!-- Overlay and multiplayer
+         lobby.js populates the room dynamically. Edit lobby.css for the card and connection
+         layout. -->
+      <section id="overlay" hidden>
+        <div class="modal" id="duel" hidden>
+          <header>
+            <div>
+              <div class="kicker" id="netStep">Private match</div>
+              <h2 id="netTitle">Multiplayer</h2>
+            </div>
+            <button class="square" data-action="menu" aria-label="Leave multiplayer">
+              <svg><use href="#close" /></svg>
+            </button>
+          </header>
+          <div id="netBody"></div>
+          <p id="netStatus" role="status"></p>
+        </div>
+        <!-- The model and the point controls read the same draft. Saving commits it to the roster. -->
+        <!-- My players
+           players.js fills the preview and editor. Edit categories in scouting.js, colors and
+           move names in stats.js and presets in tuning.js. -->
+        <div class="modal" id="playerLab" hidden>
+          <header>
+            <h2>My players</h2>
+            <div id="profilePicker">
+              <button id="profileList" class="slab" aria-haspopup="dialog">Browse roster</button>
+              <button id="newProfile" class="slab">+ New player</button>
+              <button class="square" data-action="menu" aria-label="Close player editor">
+                <svg><use href="#close" /></svg>
+              </button>
+            </div>
+          </header>
+          <div class="creationGrid">
+            <div class="identity">
+              <div class="playerStage">
+                <div id="ghostNumber" aria-hidden="true"></div>
+                <canvas id="kitView" width="520" height="520" aria-label="3D player preview. Drag to rotate." title="Drag to rotate"></canvas>
+                <button id="portrait" type="button" aria-pressed="false">Close-up</button>
+                <button id="turnLeft" aria-label="Turn player left">‹</button
+                ><button id="turnRight" aria-label="Turn player right">›</button>
+                <span id="previewName"></span>
+                <span class="turnHint" aria-hidden="true">↔ &nbsp; Drag to rotate</span>
+              </div>
+              <div class="identityFields">
+                <label
+                  >Name<input id="playerName" maxlength="12" autocomplete="off" spellcheck="false"
+                /></label>
+                <label>Number<input id="shirtNo" type="number" min="1" max="99" step="1" /></label>
+              </div>
+              <div id="palette"></div>
+            </div>
+            <div class="trainingStats">
+              <div class="labTabs" id="labTabs">
+                <button data-lab="ratings" aria-pressed="true">Stats</button>
+                <button data-lab="positions">Positions</button>
+                <button data-lab="look">Style</button>
+                <button data-lab="traits">Traits</button>
+                <button data-lab="moves">Moves</button>
+              </div>
+              <div data-sheet="ratings">
+                <div class="pointHeader">
+                  <h3>Attributes <small id="overall"></small></h3>
+                  <button type="button" class="foldSkills" id="foldStats" aria-controls="ratingList">Collapse all</button>
+                  <span aria-live="polite"><strong id="remaining">∞</strong> Unlimited points</span>
+                </div>
+                <div id="presetRow" aria-label="Player presets"></div>
+                <div class="scaleGuide">
+                  <span><b>0–49</b> Developing</span><span><b>50</b> Average</span>
+                  <span><b>51–99</b> Skilled</span><span><b>100</b> A level</span
+                  ><span><b>101–200</b> Elite</span>
+                  <div>
+                    Most skills gain <span id="eliteScale">40%</span> as much per point above 100. You can max all 17 stats.
+                    At 200 Pass Accuracy and Vision, a led pass has no random error. At 200 Defense, tackles never draw a foul.
+                  </div>
+                </div>
+                <div id="ratingList" tabindex="0" aria-label="Player attributes"></div>
+                <div id="linkHint">Speed controls off-ball runs. Speed with ball controls your dribbling pace independently.</div>
+              </div>
+              <div data-sheet="positions" hidden>
+                <h3>Main position</h3>
+                <div class="sheetHint">
+                  Full ratings in this position. Choose a role on either side of the formation.
+                </div>
+                <div id="mainRole" class="roleGrid"></div>
+                <h3>Secondary positions</h3>
+                <div class="sheetHint" id="standardFitHint">
+                  Select any backup roles for a <span id="subReduction">3%</span> reduction. All other roles reduce every rating by <span id="otherReduction">10%</span>.
+                </div>
+                <div class="sheetHint" id="adaptableFitHint" hidden>
+                  Adaptability is active. Every position keeps 100% of your ratings. Your chosen roles stay saved.
+                </div>
+                <div id="subRoles" class="roleGrid"></div>
+                <div class="sheetHint" id="fitPreview"></div>
+              </div>
+              <div data-sheet="look" hidden>
+                <div class="styleHeader"><h3>Hairstyle</h3><span id="currentCut"></span></div>
+                <div id="hairTint" class="swatches" aria-label="Hair colour"></div>
+                <div id="haircuts" class="chipGrid"></div>
+                <h3>Build</h3>
+                <div class="chipGrid" id="builds"></div>
+                <div class="styleHeader"><h3>Accessories</h3><button type="button" id="clearGear">Clear gear</button></div>
+                <div id="kitAccent" class="swatches" aria-label="Accessory colour"><span>Accent</span></div>
+                <div id="accessories" class="chipGrid"></div>
+                <div class="sheetHint">Combine accessories and rotate the model to check your kit.</div>
+              </div>
+              <div data-sheet="traits" hidden>
+                <div class="pointHeader">
+                  <h3>Traits &amp; quirks</h3>
+                  <button type="button" class="foldSkills" id="foldTraits" aria-controls="quirks">Collapse all</button>
+                  <span id="equippedCount" aria-live="polite"></span>
+                </div>
+                <div class="sheetHint">Choose any combination. Select the i beside a trait to learn how it works.</div>
+                <div id="quirks"></div>
+              </div>
+              <div data-sheet="moves" hidden>
+                <h3>Skill moves</h3>
+                <div class="sheetHint" id="moveHint"></div>
+                <div id="moveset"></div>
+              </div>
+            </div>
+          </div>
+          <div id="playerMessage" role="status"></div>
+          <footer>
+            <div class="fileTools">
+              <button id="deleteProfile" hidden>Delete</button><button id="exportProfiles">Export</button
+              ><button id="importProfiles">Import</button><button id="masterOpen">Master JSON</button
+              ><input type="file" id="profileFile" accept=".json,application/json" hidden />
+            </div>
+            <div class="profileSave">
+              <button id="clearPoints">Reset to 50</button
+              ><button id="saveProfile" class="done">Save to roster</button>
+            </div>
+          </footer>
+        </div>
+        <!-- Match setup
+           FORMATS, TACTICS, PLANS, LEVELS and DURATIONS in tuning.js supply the available
+           choices. Check both training and CPU setup. -->
+        <div class="modal" id="setup" hidden>
+          <header>
+            <h2 id="setupTitle">Match setup</h2>
+            <button class="square" data-action="menu" aria-label="Back to menu">
+              <svg><use href="#close" /></svg>
+            </button>
+          </header>
+          <div class="matchGrid">
+            <div class="matchConfig">
+              <h3 id="formatTitle">Team size</h3>
+              <div id="formats" class="options">
+                <button data-size="1">1v1</button><button data-size="3">3v3</button
+                ><button data-size="5">5v5</button><button data-size="11">11v11</button>
+              </div>
+              <div id="tactics" hidden>
+                <div class="planGrid" id="homeTactics">
+                  <label class="gameOption" id="formationField">Your formation<select id="shapes"></select></label>
+                  <label class="gameOption">Your mentality<select id="teamPlan"></select></label>
+                </div>
+                <div class="planGrid" id="rivalTactics" hidden>
+                  <label class="gameOption" id="cpuShapeField">CPU formation<select id="cpuShape"></select></label>
+                  <label class="gameOption">CPU mentality<select id="cpuPlan"></select></label>
+                </div>
+                <div id="shapeHint" aria-live="polite"></div>
+                <div id="planHint" class="sheetHint" aria-live="polite"></div>
+              </div>
+              <div id="pitchPreview">
+                <canvas id="mini" width="500" height="306" aria-label="Starting formation"></canvas>
+                <div>
+                  <div class="kicker" id="pitchName"></div>
+                  <strong id="dimensions"></strong>
+                  <div id="lineup"></div>
+                </div>
+              </div>
+              <div id="drills" hidden>
+                <h3>Practice</h3>
+                <div class="options">
+                  <button data-drill="free">Free play</button><button data-drill="attack">Dribble 1v1</button
+                  ><button data-drill="defend">Tackle 1v1</button><button data-drill="keeper">Play GK</button>
+                </div>
+              </div>
+              <label id="timeRow" class="gameOption">Match length<select id="minutes"></select></label>
+              <div id="cpu">
+                <h3>CPU difficulty</h3>
+                <div id="levels" class="options">
+                  <button data-level="0">Rookie</button><button data-level="1">Pro</button
+                  ><button data-level="2">Elite</button>
+                </div>
+              </div>
+              <p id="brief"></p>
+            </div>
+            <div class="startingXI">
+              <div id="keeperSetup" hidden>
+                <div class="keeperHeader">
+                  <h3 id="keeperRole">Training keeper</h3>
+                  <label><input type="checkbox" id="openGoal" /> Open goal</label>
+                </div>
+                <button id="chooseKeeper" type="button" aria-haspopup="dialog">
+                  <span class="gloveMark">GK</span>
+                  <span><b id="keeperName">Average Joe</b><small id="keeperDetail">50 Keeping</small></span>
+                  <span class="keeperChange">Choose player  ›</span>
+                </button>
+              </div>
+              <div id="lineupSides" role="group" aria-label="Choose lineup to edit">
+                <button type="button" id="editHome" aria-pressed="true" aria-controls="positions tactics">
+                  <span>Your team</span><small id="homeSummary"></small>
+                </button>
+                <button type="button" id="editCPU" aria-pressed="false" aria-controls="positions tactics">
+                  <span>CPU team</span><small id="cpuSummary"></small>
+                </button>
+              </div>
+              <div class="squadHeading">
+                <h3 id="lineupTitle">Starting lineup</h3>
+                <button id="fillXI">Best fit</button><button id="clearXI">Clear</button>
+              </div>
+              <div class="sheetHint" id="lineupHint"></div>
+              <div id="positions" role="group" aria-labelledby="lineupTitle"></div>
+              <div id="fitKey">Main or Full 100% &nbsp; · &nbsp; Secondary <span id="secondaryRetention">97%</span> &nbsp; · &nbsp; Other <span id="otherRetention">90%</span></div>
+              <button id="manageSquad" class="slab">Manage roster</button>
+            </div>
+          </div>
+          <div class="setupBottom">
+            <div class="quick"><b>Look &amp; aim</b> <span id="aimHelp"></span></div>
+            <button data-action="start" class="choice prime">
+              <span
+                ><svg><use href="#play" /></svg><b id="startLabel">Kick off</b></span
+              ><i></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal" id="stopMenu" hidden>
+          <div class="kicker" id="modeText"></div>
+          <h2 id="pauseTitle">Paused</h2>
+          <p id="result"></p>
+          <nav>
+            <button class="choice prime" data-action="resume">
+              <span
+                ><svg><use href="#play" /></svg>Resume</span
+              ><i></i>
+            </button>
+            <button class="choice" data-action="controls">
+              <span
+                ><svg><use href="#keys" /></svg>Controls</span
+              >
+            </button>
+            <button class="choice" data-action="restart">
+              <span
+                ><svg><use href="#again" /></svg><b id="restartLabel">Restart</b></span
+              >
+            </button>
+            <button class="choice" data-action="menu">
+              <span
+                ><svg><use href="#home" /></svg>Main menu</span
+              >
+            </button>
+          </nav>
+        </div>
+        <!-- Controls and hints
+           Default keys are in tuning.js. main.js fills the binding list and updates labels
+           that depend on balance values. -->
+        <div class="modal" id="settings" hidden>
+          <header>
+            <h2>Controls</h2>
+            <button class="square" data-action="close" aria-label="Close controls">
+              <svg><use href="#close" /></svg>
+            </button>
+          </header>
+          <p id="remapText">Select a binding, then press a key or mouse button.</p>
+          <div id="bindings"></div>
+          <label class="line sensitivity"
+            >Camera sensitivity
+            <input type="range" min="30" max="150" step="5" value="100" id="sensitivity" />
+            <output for="sensitivity" id="gain">100%</output>
+          </label>
+          <label class="gameOption"
+            >Graphics<select id="quality">
+              <option value="auto">Auto</option>
+              <option value="high">High detail</option>
+              <option value="fast">Performance</option>
+            </select></label
+          >
+          <div class="tips">
+            <div>
+              <b>Movement</b> Move the mouse to look and aim. Forward follows the camera. Scroll to zoom.
+              Recenter to face the goal or find the ball.
+            </div>
+            <div>
+              <b>Curve / power</b> Tap the mode key to switch both shots and passes. Tap left or right to set
+              curl. Tap the same side to clear it. Power stays straight.
+            </div>
+            <div>
+              <b>Mentality</b> Cycle between Balanced, Attacking and Defending in team matches.
+              The selected plan changes pressing, support runs and pass choices.
+            </div>
+            <div>
+              <b>Switching</b> Aim at a teammate and switch to the small gold chevron. Player lock keeps your
+              selection through passes and restarts. Manual switches move the lock. Tap Pass off the ball to
+              call for it.
+            </div>
+            <div>
+              <b>Goalkeeper</b> AI handles 1v1, 3v3 and 5v5. In 11v11 Auto, saves and goal kicks give you control. Aim for the cyan ring,
+              then tap Pass for a ground ball or hold to loft. Kick clears it. Online, pass within <span id="keeperSeconds">10 seconds</span>.
+              Use Keeper / outfield to switch manually. Move in the box and tap Tackle to dive.
+            </div>
+            <div>
+              <b>Passing</b> Aim at a teammate and hold Pass to lock. Move the mouse to lead into space.
+              The ring shows possible error. Tap for ground or hold <span id="loftSeconds">0.3s</span> for loft.
+              While locked, scroll down for ground or up for loft. Release to pass.
+            </div>
+            <div>
+              <b>Shooting</b> Look up for lift. Hold Kick and release in green for accuracy. <span id="goldTip"></span> Power shots stay lower. The
+              ring estimates the bounce or line crossing. Higher finesse adds bend and brings the finish closer to your aim. Late shots lose accuracy.
+            </div>
+            <div>
+              <b>Dribble</b> Tap while standing, moving or sprinting. Hold for a fourth move, or double-tap
+              for a flick. Customize all five inputs in My players.
+            </div>
+            <div>
+              <b>Defend</b> Tap tackle as the ball comes into reach. A close poke wins the ball. A timed cut
+              or stepover can leave you stumbling. Sprint and tackle to slide.
+            </div>
+          </div>
+          <footer>
+            <button id="reset" class="plain">Reset defaults</button
+            ><button data-action="close" class="done">Done</button>
+          </footer>
+        </div>
+      </section>
+    </main>
+    <!-- Player details and lineup picker
+       scouting.js and squad.js populate the dialogs. squad.css controls the responsive layout. -->
+    <dialog id="profileDialog" class="dataDialog" aria-labelledby="profileTitle"></dialog>
+    <dialog id="attributeDialog" class="dataDialog" aria-labelledby="attributeTitle"></dialog>
+    <dialog id="directoryDialog" aria-labelledby="dirTitle">
+      <header>
+        <div><h2 id="dirTitle">My roster</h2><div id="sheetSaveHint" hidden></div></div>
+        <div class="sheetActions">
+          <button type="button" id="cancelLineup" hidden>Cancel</button>
+          <button type="button" id="applyLineup" hidden>Apply lineup</button>
+        <button class="square" id="closeDirectory" aria-label="Close roster"><svg><use href="#close" /></svg></button>
+        </div>
+      </header>
+      <div id="directoryBody"></div>
+    </dialog>
+    <!-- Master roster
+       master.js attaches file handling to these buttons. Keep the status area available for
+       import errors. -->
+    <dialog id="masterDialog" aria-labelledby="masterTitle">
+      <header>
+        <div>
+          <div class="kicker">My players / Files</div>
+          <h2 id="masterTitle">Master roster</h2>
+        </div>
+        <button class="square" data-dismiss id="masterDone" aria-label="Close master roster">
+          <svg><use href="#close" /></svg>
+        </button>
+      </header>
+      <p>
+        Link <b>Master-Roster.json</b> from the extracted folder. Reopen it after restarting the game. Local
+        deletes never remove players from the master.
+      </p>
+      <div class="masterTools">
+        <button id="masterLink" class="done">Link JSON file</button>
+        <button id="masterCopy" class="slab">Open in download mode</button>
+        <button id="masterNew" class="slab">Download new master</button>
+        <input id="masterInput" type="file" accept=".json,application/json" hidden />
+      </div>
+      <div id="masterCard">
+        <div class="masterLine">
+          <strong id="masterState"></strong><button class="plain" id="masterUnlink">Disconnect</button>
+        </div>
+        <label><input type="checkbox" id="autoMaster" /> Also write to this file when I save a player</label>
+        <hr />
+        <label for="masterPlayer">Saved local player</label>
+        <div class="masterLine">
+          <select id="masterPlayer"></select
+          ><button class="slab" id="masterAdd">Add / update player</button>
+        </div>
+        <p>
+          Updates need the same name and number. Merge all only fills unused numbers. Save edits in My players
+          first.
+        </p>
+        <div class="masterTools">
+          <button class="slab" id="masterAll">Merge all into master</button
+          ><button class="slab" id="masterRestore">Copy master to local</button>
+        </div>
+      </div>
+      <div id="masterStatus" role="status">
+        If your browser cannot link files, use download mode to keep an updated copy.
+      </div>
+    </dialog>
+    <!-- Load order
+       Shared settings must load before dependent scripts. The last entry point connects the
+       finished page to the game. -->
+    <!-- Ordinary scripts work offline, even when launched directly from a folder. -->
+    <script src="tuning.js"></script>
+    <script src="stats.js"></script>
+    <script src="match.js"></script>
+    <script src="rig.js"></script>
+    <script src="models.js"></script>
+    <script src="gpu.js"></script>
+    <script src="render.js"></script>
+    <script src="master.js"></script>
+    <script src="scouting.js"></script>
+    <script src="squad.js"></script>
+    <script src="players.js"></script>
+    <script src="duel.js"></script>
+    <script src="internet.js"></script>
+    <script src="peer-draft.js"></script>
+    <script src="draft.js"></script>
+    <script src="lobby.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

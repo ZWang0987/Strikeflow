@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preload" href="../dist/arena.png" as="image" />
+    <title>Strikeflow • Camera check</title>
+    <style>
+      @font-face {
+        font-family: Barlow;
+        font-weight: 700;
+        src: url('../dist/BarlowCondensed_700Bold.ttf');
+      }
+      body {
+        margin: 16px auto;
+        max-width: 1160px;
+        padding: 0 12px;
+        background: #061329;
+        color: #e4f2ff;
+        font: 15px system-ui;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 14px;
+      }
+      strong {
+        font-size: 20px;
+        color: #c1ff17;
+      }
+      select {
+        background: #152c51;
+        color: white;
+        padding: 6px 8px;
+        border: 1px solid #86a5ff;
+        margin-left: 8px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+        gap: 12px;
+      }
+      canvas {
+        width: 100%;
+        display: block;
+        margin-bottom: 4px;
+      }
+      a {
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      a:hover {
+        color: #c1ff17;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <strong>STRIKEFLOW / Max zoom</strong>
+      <label
+        >Pitch<select id="size">
+          <option>11</option>
+          <option>5</option>
+          <option>3</option>
+          <option>1</option>
+        </select></label
+      >
+      <label
+        >Look<select id="dir">
+          <option value="0">Inward</option>
+          <option value="3.141593">Outward</option>
+          <option value="1.570796">Across</option>
+        </select></label
+      >
+      <label
+        >Aim<select id="aim">
+          <option value=".475">Level</option>
+          <option value=".22">High</option>
+          <option value=".78">Low</option>
+        </select></label
+      >
+      <span id="info"></span>
+    </nav>
+    <main></main>
+    <p>
+      Select a view to open the full-resolution frame. Use the same settings to compare camera tuning changes.
+    </p>
+    <script src="../dist/tuning.js"></script>
+    <script src="../dist/stats.js"></script>
+    <script src="../dist/match.js"></script>
+    <script src="../dist/rig.js"></script>
+    <script src="../dist/models.js"></script>
+    <script src="../dist/gpu.js"></script>
+    <script src="../dist/render.js"></script>
+    <script>
+      const canvas = document.createElement('canvas');
+      const view = new Renderer(canvas);
+      const keys = { held: new Set(), has: () => false, label: (k) => k, hints: false };
+      const fieldGrid = document.querySelector('main');
+      function review() {
+        const size = Number(document.getElementById('size').value);
+        const match = new Match(false, keys, view, () => {}, size, 1);
+        match.wait = false;
+        view.start(match);
+        view.zoomBy(99999);
+        view.zoomTimer = 0;
+        fieldGrid.replaceChildren();
+        document.getElementById('info').textContent = view.maxZoom + ' m';
+        for (const [z, end] of [
+          [L, 'Far'],
+          [0, 'Halfway'],
+          [-L, 'Near'],
+        ]) {
+          for (const [x, line] of [
+            [-W, 'left'],
+            [0, 'middle'],
+            [W, 'right'],
+          ]) {
+            const yaw =
+              (x || z ? Math.atan2(-Math.sign(x), -Math.sign(z)) : 0) +
+              Number(document.getElementById('dir').value);
+            Object.assign(match.me, { x: x * 0.99, z: z * 0.99, yaw });
+            Object.assign(match.ball, {
+              x: match.me.x + Math.sin(yaw) * 0.55,
+              z: match.me.z + Math.cos(yaw) * 0.55,
+            });
+            view.heading = yaw;
+            view.elevation = Number(document.getElementById('aim').value);
+            view.snap(match);
+            view.draw(match, 0);
+            const item = document.createElement('a'),
+              image = document.createElement('canvas');
+            image.width = 560;
+            image.height = Math.round((image.width * view.h) / view.w);
+            image.getContext('2d').drawImage(canvas, 0, 0, image.width, image.height);
+            item.append(image, document.createTextNode(end + ' · ' + line));
+            item.href = '#';
+            item.onclick = (e) => {
+              e.preventDefault();
+              const dialog = document.createElement('dialog');
+              dialog.style = 'padding:0;border:none;background:#061329;max-width:95vw';
+              const full = document.createElement('img');
+              full.src = item.img;
+              full.style = 'display:block;max-width:94vw;max-height:90vh';
+              dialog.append(full);
+              document.body.append(dialog);
+              dialog.onclose = () => dialog.remove();
+              dialog.onclick = () => dialog.close();
+              dialog.showModal();
+            };
+            item.img = canvas.toDataURL('image/jpeg', 0.92);
+            fieldGrid.append(item);
+          }
+        }
+      }
+      for (const control of document.querySelectorAll('select')) control.onchange = review;
+      window.addEventListener('load', async () => {
+        await document.fonts.load('700 15px Barlow').catch(() => {});
+        review();
+      });
+    </script>
+  </body>
+</html>

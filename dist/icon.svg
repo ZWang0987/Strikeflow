@@ -1,0 +1,4 @@
+<!-- Browser icon
+   The viewBox uses 32 units per side. The rectangle sets the background and corner radius. The
+   path fill sets the bolt color. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#060e24" rx="5"/><path fill="#c2ff10" d="M30 5H12L5 16h13l-2 3H6l-4 7h17l7-12H14l2-3h11Z"/></svg>

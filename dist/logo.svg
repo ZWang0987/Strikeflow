@@ -1,0 +1,26 @@
+<!-- Home wordmark
+   The viewBox sets the crop. The two reusable letter groups supply the outlines. Change the
+   final group transforms for tilt and placement, and the fill values for shadow, lettering and
+   accent. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 274" fill-rule="evenodd">
+<defs>
+ <g id="letters">
+  <path d="M0 114V83H31v8h26V70H0V18L19 0H89v31H57v-8H31v21h58v52l-18 18Z"/>
+  <path d="M94 0h88v27h-28v87h-32V27H94Z"/>
+  <path d="M188 0h74l16 16v43l-16 15 20 40h-35l-17-37h-10v37h-32Zm32 25v28h26V25Z"/>
+  <path d="M286 0h32v114h-32ZM326 0h32v42h6l23-42h35l-33 55 31 59h-36l-20-43h-6v43h-32Z"/>
+  <path d="M424 0h81v26h-49v18h43v24h-43v19h49v27h-81Z"/>
+ </g>
+ <g id="flow">
+  <path d="M0 0h108v28H38v20h59v27H38v43H0ZM114 0h38v89h61v29h-99Z"/>
+  <path d="M217 19 237 0h96v98l-21 20h-95Zm38 9v62h40V28Z"/>
+  <path d="M338 0h37l6 76 25-76h39l5 76 23-76h39l-45 118h-49l-4-64-22 64h-49Z"/>
+ </g>
+</defs>
+<g transform="translate(57 24) skewX(-13) skewY(-2)">
+ <g fill="#0a43fa" transform="translate(-5 6)" stroke="#052ac8" stroke-width="4"><use href="#letters"/><use href="#flow" transform="translate(0 120)"/></g>
+ <g fill="#fff"><use href="#letters"/><path d="M-36 18 38 7 8 18ZM-27 63l73-12-17 9ZM305 7l31-16-23 19Z"/></g>
+ <g fill="#c0ff14"><use href="#flow" transform="translate(0 120)"/><path d="m-5 160 70-12-27 11Zm-4 45 41-8-18 7ZM248 240l237-16-43 9ZM397 245l72-10-8 5Z"/></g>
+ <path fill="#061637" d="M-9 40l65-6-64 9ZM3 76l14-5-7 6Zm438 27 66-12v4Zm-59 52 3-5 57-9ZM-10 179l71-5-71 10Zm119 44 102-9-100 14ZM299 42l43-7-43 10Z"/>
+</g>
+</svg>

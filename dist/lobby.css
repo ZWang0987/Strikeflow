@@ -1,0 +1,370 @@
+/* MULTIPLAYER ROOM   /   Typography and layout
+   Use lobby.js for wording and actions. The shared roster picker is styled by squad.css. */
+#duel {
+  width: min(94vw, 700px);
+  padding: clamp(20px, 4vh, 40px);
+  border-top-color: var(--lime);
+}
+#duel header,
+.netActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+#duel h2 {
+  font-size: clamp(37px, 6vh, 62px);
+}
+#duel .kicker {
+  font-size: 15px;
+}
+#duel header {
+  margin-bottom: 19px;
+}
+#duel p {
+  font-size: 15px;
+  margin: 12px 0 16px;
+}
+#duel .netFine {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #acc0de;
+  margin: 17px 0 0;
+}
+#duel label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f2f6ff;
+}
+#duel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* Room cards
+   Size the setup columns and buttons together. Check both host and guest screens. */
+.netGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.netCard {
+  padding: 16px;
+  background: #142a4e99;
+  border: 1px solid #89b3ff45;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+#duel .netCard h3 {
+  font:
+    italic 700 25px Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  margin: 0;
+  color: white;
+}
+#duel button.netBtn {
+  font:
+    italic 700 21px Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 9px 19px;
+  min-height: 43px;
+  background: #2146d8;
+  color: white;
+  border: 1px solid #98c4ff80;
+}
+#duel button.netBtn.main {
+  background: var(--lime);
+  color: #0a1428;
+}
+#duel button.netBtn:enabled:hover {
+  background: white;
+  color: #081538;
+}
+/* Invite fields
+   Give long codes a scrollable text area. Keep read-only and editable fields visually
+   distinct. */
+#duel input {
+  accent-color: #89aeff;
+}
+#duel select,
+#duel textarea {
+  font: inherit;
+  background: #040f26;
+  border: 1px solid #779ace89;
+  color: #e5efff;
+  padding: 9px;
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+#duel textarea {
+  font: 13px/1.4 monospace;
+  resize: vertical;
+  height: 62px;
+  word-break: break-all;
+}
+#duel textarea:read-only {
+  color: #a5cdfd;
+}
+#duel select:disabled {
+  opacity: 0.72;
+}
+/* Actions and status
+   Keep room for connection messages and disabled options before the second player joins. */
+#duel .netActions {
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+#duel .netActions > span {
+  font-size: 14px;
+  color: #aac6ee;
+}
+#duel .netSwitch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+#duel .netSwitch input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+}
+#netStatus:not(:empty) {
+  border-left: 3px solid var(--lime);
+  padding: 8px 12px;
+  background: #21304d;
+  margin-bottom: 0;
+}
+#duel .netCode {
+  text-align: center;
+  padding: 15px;
+  background: #061329;
+  border: 1px solid #759cd6aa;
+  font: 700 clamp(26px, 5vw, 38px) monospace;
+  letter-spacing: 0.1em;
+  color: var(--lime);
+}
+/* Team picks and pause
+   Check the waiting overlay above a running match on both seats. */
+#netPicks {
+  margin-top: 14px;
+  gap: 8px 15px;
+}
+#peerWait {
+  position: absolute;
+  z-index: 3;
+  top: 28%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 18px;
+  background: #03132bf0;
+  color: var(--lime);
+  font:
+    italic 700 25px Barlow,
+    sans-serif;
+  pointer-events: none;
+}
+/* Small screens
+   Stack the room cards when width is limited. Check the menu when height is limited. */
+@media (max-width: 570px) {
+  .netGrid {
+    grid-template-columns: 1fr;
+  }
+  #duel .netActions {
+    gap: 6px;
+  }
+}
+@media (max-height: 590px) {
+  #menu .choice {
+    min-height: 32px;
+    height: 9vh;
+  }
+  #menu {
+    gap: 1vh;
+  }
+  #navigator {
+    display: none;
+  }
+}
+
+#duel input:not([type='checkbox']) {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px;
+  background: #040f26;
+  border: 1px solid #779ace89;
+  color: white;
+  font: 14px monospace;
+}
+#duel #routeHelp {
+  margin: 9px 0 16px;
+  color: #accaf9;
+}
+#duel #turnSettings {
+  margin: 8px 0 16px;
+  color: #b5daff;
+  cursor: pointer;
+}
+#duel #turnSettings label {
+  margin-top: 10px;
+}
+#duel .netCard {
+  gap: 12px;
+}
+#duel .netCard label {
+  font-size: 14px;
+}
+#duel #offerIn {
+  height: 90px;
+}
+
+/* Wide screens
+   The minimum option width determines how many controls fit in one row. */
+@media (min-width: 900px) {
+  #duel .netOptions {grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+}
+
+/* Draft lobby and auction. The two banks keep the same side throughout play. */
+#draftOptions {display:grid; gap:12px}
+#duel #draftCount {margin:0; font-size:13px; color:#b8d7ff}
+#duel:has(#draftDesk) {width:min(96vw,820px); padding:clamp(14px,2.5vh,28px); scrollbar-color:#42628e #071327}
+#duel:has(#draftDesk) h2 {font-size:clamp(35px,5.4vh,54px)}
+#duel:has(#draftDesk) header {margin-bottom:14px}
+#draftScore, #draftLists {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+#draftLists .draftTeam {position:static; width:auto; height:auto; min-width:0; overflow:visible}
+#draftDesk .blue, #draftRecap .blue {--side:#62d9ff; --shade:#133f78}
+#draftDesk .red, #draftRecap .red {--side:#ff8996; --shade:#622338}
+.draftBank {display:grid; align-items:center; grid-template-columns:1fr auto;
+  background:linear-gradient(115deg,var(--shade),#0a172f); border-left:4px solid var(--side);
+  box-shadow:inset 0 0 0 1px #7996b642; padding:10px 15px}
+.draftBank.turn {box-shadow:inset 0 0 0 2px var(--side)}
+.draftBank strong,.draftTeam h3 {color:var(--side); font:italic 700 22px/1 Barlow,sans-serif; text-transform:uppercase}
+.draftBank span {font-size:13px; color:#e0edff; margin-top:5px}
+.draftBank b {grid-area:1/2/3; font:italic 700 34px/1 Barlow,sans-serif; color:#fff}
+#draftLot {background:linear-gradient(112deg,#142b50,#102344 45%,#0b172a); border:1px solid #8dbbff40;
+  margin-top:10px; display:flex; align-items:center; padding:10px 18px; min-height:112px}
+.draftPortrait {background:linear-gradient(155deg,#285198,#0b1d39); border:1px solid #5d90cc;
+  width:87px; height:94px; padding:0; overflow:hidden; flex:none}
+#draftDesk .squadPortrait {width:100%; height:100%; position:static; object-fit:contain}
+.draftProfile {margin:0 16px; flex:1; min-width:0; overflow-wrap:anywhere}
+#draftLot strong {display:block; font:italic 700 clamp(26px,4vw,41px)/1 Barlow,sans-serif; color:white; margin:4px 0; text-transform:uppercase}
+#draftLot small {font-size:13px; font-weight:bold; color:#b6d3ff}
+.draftView {padding:3px 0; font-weight:bold; color:var(--lime); text-decoration:underline; text-underline-offset:3px}
+.draftPrice {text-align:right; border-left:1px solid #88a0cc48; padding-left:18px}
+#draftLot .draftPrice strong {color:var(--lime)}
+.draftIntro {text-align:center; margin:auto; color:#c8dbf9; font-size:15px; line-height:1.5}
+#draftPrompt {padding:13px 0 9px; font-weight:bold; color:#ecf4ff; font-size:15px; line-height:1.35}
+#draftActions {display:flex; flex-wrap:wrap; margin:0 -4px; align-items:end}
+#draftActions .netBtn {flex:auto; margin:3px 4px}
+#duel .draftAmount {display:grid; gap:4px; width:116px; color:#c6dcff; font-size:13px}
+#duel #draftAmount {margin:0; height:40px; width:100%; border:1px solid #91bbfb; padding:0 12px; background:#030e22; color:white; font:bold 22px Arial,sans-serif}
+#draftResult {font-size:14px; color:#c0d8ff; margin:10px 0}
+#draftLists {border-top:1px solid #7593bb52; padding-top:12px}
+.draftTeam h3 {margin:0 0 7px; font-size:19px}
+.draftNames {max-height:clamp(86px,18vh,200px); overflow-y:auto}
+.draftNames button {display:flex; gap:6px; justify-content:space-between; align-items:center; text-align:left;
+  color:#e0ebff; font:600 14px/1.25 Arial,sans-serif; width:100%; padding:7px 9px; overflow-wrap:anywhere; background:#1a3154}
+.draftNames button:nth-child(even) {background:#102443}
+.draftNames button b {color:var(--side)}
+.draftNames button:hover,.draftPortrait:hover {background:#31588f}
+.draftEmpty {font-size:13px; color:#adc3e2}
+/* The turn strip and reference panels stay in the dialog flow, clear of
+   the live auction controls. The right-hand controls are local to each seat. */
+#draftTools {display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:7px; margin-bottom:10px}
+#draftTurn {color:#c2ddff; font:italic 700 21px/1.1 Barlow,sans-serif; text-transform:uppercase;
+  letter-spacing:.025em; display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:center}
+#draftTurn::before {content:""; display:block; width:8px; height:8px; flex:none; border-radius:50%;
+  background:currentColor}
+#draftTurn.active {color:var(--lime)}
+#draftTools button,.draftKeys button {padding:8px 13px; font:bold 14px Arial,sans-serif; background:#162d50;
+  color:#e0edff; border:1px solid #719bce70}
+#draftTools button[aria-expanded="true"],#draftTools button:enabled:hover,.draftKeys button:enabled:hover {
+  border-color:#a7d1ff; color:white; background:#284f85}
+#draftTools button[aria-expanded="true"]::after {content:" ×";color:var(--lime)}
+#draftPanel,#draftRecap,.draftDetails .draftGuide {max-height:min(36vh,300px); overflow:auto;
+  overscroll-behavior:contain; scrollbar-color:#43638e #0a162c; padding:13px 16px;
+  border:1px solid #6489bd61; background:#07162d; margin-bottom:12px}
+.draftDetails {margin:10px 0 13px}
+.draftDetails summary {cursor:pointer; color:#cce4ff; font-weight:bold; font-size:14px; padding:6px 0}
+.draftDetails summary:hover,.draftDetails[open] summary {color:var(--lime)}
+.draftGuide b {color:#7cd9ff; font:bold 15px Arial,sans-serif}
+#duel .draftGuide p {font-size:14px; margin:4px 0 14px; line-height:1.48; color:#e0eafa}
+#duel .draftGuide p:last-child {margin-bottom:0}
+.draftExample {padding:9px 12px; border-left:3px solid var(--lime); background:#132947}
+.draftExample strong {color:var(--lime); margin-right:4px}
+.draftTotals {display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 10px}
+.draftTotals b,.draftRecord strong {color:var(--side)}
+.draftTotals span {display:block; font-size:13px; line-height:1.4; color:#bbd1f3; margin-top:3px}
+.draftRecord {display:grid; grid-template-columns:34px 42px 1fr auto; align-items:center; gap:6px;
+  border-top:1px solid #7593bb45; padding:8px 0; font-size:14px; overflow-wrap:anywhere}
+.draftRecord small,.draftRecord span:last-child {color:#bed6fb}
+.draftProgress {grid-column:1/-1; height:4px; margin-top:9px; background:#020d20bd}
+.draftProgress div {height:100%; background:var(--side)}
+.draftNote {font-size:14px; color:var(--lime); margin-top:5px}
+.draftSkills {font-size:13px; color:#d7e8ff; line-height:1.3; margin-top:5px}
+.draftRoles {display:grid; grid-template-columns:repeat(4,max-content); gap:5px 12px; font-size:12px; margin:0 0 7px;
+  color:#8aa1be; font-weight:bold; font-variant-numeric:tabular-nums}
+.draftRoles .filled {color:#deebff}
+.draftEntry {flex-basis:100%; display:grid; grid-template-columns:116px auto 1fr; gap:8px; align-items:end; margin:0 4px 6px}
+.draftKeys {display:grid; grid-template-columns:repeat(4,1fr); gap:5px}
+.draftKeys button {padding:0; min-width:49px; min-height:40px}
+.draftPreview {flex:1; min-height:40px; line-height:1.35; font-size:14px; color:#cbdefa;
+  display:flex; align-items:center; padding:3px 0 3px 6px}
+.draftPreview.invalid {color:#ffb0b6}
+#duel #draftAmount[aria-invalid="true"] {border-color:#ff8996}
+#duel #draft-give,#duel #draft-return {background:#583369; border-color:#de94ff}
+#duel #draft-pass,#duel #draft-stop {background:#193353; border-color:#7299c4}
+#duel #draftActions button.netBtn:enabled:hover {background:#fff; color:#081538}
+#duel #netStatus:empty {display:none}
+#draftResult:not(:empty) {border-left:2px solid #6398cb; padding-left:9px; line-height:1.4}
+@media(max-width:680px){
+  .draftEntry {grid-template-columns:minmax(90px,1fr) 2fr; gap:7px}
+  .draftPreview {grid-column:1/-1; padding:0; min-height:0; font-size:13px}
+  .draftKeys button {min-width:0; font-size:13px}
+  .draftRecord {grid-template-columns:30px 38px 1fr}
+  .draftRecord span:last-child {grid-column:3}
+}
+@media(max-width:570px){
+  #draftScore,#draftLists {gap:6px}
+  #draftTools {gap:4px}
+  #draftTools button {padding:8px; font-size:12px}
+  #draftTurn {font-size:17px; gap:4px}
+  #draftTurn::before {width:6px; height:6px}
+  #draftPanel,#draftRecap,.draftDetails .draftGuide {padding:10px}
+  #duel #draftActions .netBtn {font-size:18px; padding:8px 10px}
+  #draftLot .draftProfile strong {font-size:23px}
+  .draftSkills,.draftNote {font-size:12px}
+  .draftPrice {max-width:95px}
+  .draftRoles {grid-template-columns:repeat(2,auto); gap:4px 6px; font-size:11px}
+  .draftNames button b {flex:none}
+  #draftDesk .draftBank strong {font-size:16px}
+  #draftDesk .draftBank b {font-size:21px}
+  .draftBank span {font-size:12px}
+  .draftBank {padding:9px}
+  .draftBank b {font-size:24px;grid-area:auto}
+  .draftBank span {grid-area:2/1/3/3}
+  .draftBank strong,.draftTeam h3 {font-size:17px}
+  #draftLot {padding:10px; flex-wrap:wrap}
+  .draftProfile {margin:0 10px}
+  .draftView {font-size:13px; text-align:left}
+  #draftLot small {font-size:12px}
+  .draftPortrait {width:60px;height:68px}
+  .draftPrice {border-left:0;padding:0}
+  #draftLot .draftPrice small:last-child {display:none}
+  .draftNames button {font-size:12px;padding:6px}
+  #duel .draftAmount {width:100%}
+}
+@media(max-width:450px){
+  #draftLot .draftPrice {display:flex; align-items:center; justify-content:space-between;
+    max-width:none; width:100%; margin-top:8px; padding-top:5px; border-top:1px solid #7593bb45}
+  #draftLot .draftPrice strong {font-size:22px; margin:0}
+  #duel #draftActions .netBtn {font-size:17px; padding:8px}
+  #draftDesk .draftBank b {font-size:19px}
+}
