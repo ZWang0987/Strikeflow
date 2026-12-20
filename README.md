@@ -1,31 +1,167 @@
-# STRIKEFLOW v35
+<p align="center">
+  <img src="dist/logo.svg" width="300" alt="Strikeflow">
+</p>
 
-## Guides
+<p align="center">
+  <strong>A Blue Lock–inspired 3D soccer game you can play in your browser.</strong><br>
+  <a href="#play-your-first-match">Quick start</a> · <a href="#draft-with-a-friend">Draft</a> · <a href="#controls">Controls</a> · <a href="#manuals">Manuals</a> · <a href="#edit-the-game">Development</a>
+</p>
 
-| File | Where to start |
+# How Strikeflow started
+
+My friends and I love *Blue Lock*. We used to run our own drafts, bidding against each other to build the best team we could. Once our lineups were set, we’d give them to ChatGPT and ask it to write the match as a story. That’s how we found out who won.
+
+Over winter break, I kept thinking about how much fun it would be to actually play those matches. So I spent a couple of days building **Strikeflow** with the help of **Astra 6.3**. It turned out to be a lot of fun. We still get to bid on our favorite players, but now we get to play out the ending ourselves.
+
+## Play your first match
+
+1. On GitHub, select **Code → Download ZIP** and extract the folder.
+2. Open **Play-Strikeflow.html** in a desktop browser with a mouse and keyboard. Solo play works offline without installing anything.
+3. Choose **Play match** for a game against the CPU. Pick **1v1**, **3v3**, **5v5** or **11v11**, set the difficulty and click **Kick off**. Unfilled positions get players rated 50 across the board.
+
+**Want to try the shooting first?** Open **Training → Free play**, choose **1v1** and pick a goalkeeper. Aim with the mouse, hold the left button and release in the green zone. Hit the gold center for a faster shot along the same path. Press **R** to try again.
+
+**Want the included players?** Go to **My players → Import** and select [Master-Roster.json](Master-Roster.json) from the extracted folder. It contains 57 players. Saves live in your browser, so use **My players → Export** before switching computers or replacing your game folder.
+
+## Draft with a friend
+
+You each control one team. **Blue hosts** and shares a roster. **Red joins** and calls the coin toss. You bid on one randomly drawn player at a time, then take your squads into an 11v11 match.
+
+1. Both players open the same game build. Blue selects **Multiplayer**, chooses a connection and sets **Game mode → Draft · 11v11**.
+2. Blue picks **$100 or $200 per team** and a squad limit of **11–15**. The host needs twice that many saved players. A limit of 11 needs 22 players, and a limit of 15 needs 30.
+3. Blue creates an invite. Red pastes it into **Invite code** and clicks **Join with code**. For direct play or two windows, Red sends the reply code back to Blue. Compare the verification codes before Blue approves sharing the roster.
+4. Red calls **Heads** or **Tails**. The winner chooses who opens the first round. The opener must bid, even if it’s $0. The opening turn switches after each draw.
+
+| Your decision | What happens |
 | --- | --- |
-| [README.md](#start-here) | Play, controls, roster management, match rules and [source files](#edit-the-game). |
-| [README-Tuning.md](README-Tuning.md) | Edit gameplay, AI, camera and audio. Includes examples, a searchable reference and instructions for restoring defaults. |
-| [README-Hosting.md](README-Hosting.md) | Host an online match from VS Code, connect a guest and troubleshoot the relay. |
-| [README-Draft.md](README-Draft.md) | Draft setup for every connection, bidding rules and tests. |
+| **Bid to keep** | If your friend passes, you get the player and pay your final bid. |
+| **Raise** | Beat the current offer by at least $1. Earlier bids cost nothing. |
+| **Pay to give** | Offer to pay for the player to join your friend’s squad. They can accept for free or raise to send the player back. |
+| **Buy a slot** | Once you have 11 players, pay $5 on a $100 budget or $10 on a $200 budget to open one extra spot before the next draw. You can also stop. |
 
-## Multiplayer Draft in v35
+**How a give-bid works.** I offer $6 to put a player on your team. You raise to $9 to send them back. I accept. I get the player for free, you spend $9, and my original $6 stays in my budget.
 
-Choose **Multiplayer → Draft · 11v11** to auction players from the host’s saved roster. Both players use v35. Choose a connection and set $100 or $200 per team with a maximum of 11–15 players. Same Wi-Fi, Internet direct and Two windows use invite and reply codes without the Python helper. Internet relay uses the bundled helper. Open **How to draft** for a worked example. The turn indicator tells you who acts next. The price preview shows your remaining cash if your bid wins. Open **Picks** during the auction or **Draft recap** in the lineup editor to review where the money went. See [README-Draft.md](README-Draft.md) for instructions, a give-bid example and two-window testing.
+Running out of cash won’t leave you short of 11. If one side runs out, the other assigns free picks while both have space. If both run out, the game alternates free picks. When only one squad has room, it gets the next draw free.
 
-## Previous changes in v32
+Open **How to draft** during the auction for help or **Picks** to review spending. Once the draft ends, choose **Set lineup**. Red clicks **Ready**, then Blue clicks **Kick off**.
 
-**Choose your kicker before you charge the shot or pass.** When your team has a direct or indirect free kick, a penalty or a shootout kick, the panel lists available outfielders with their shot strength, technique and finesse. Press **1–9** or **0** for the tenth slot, or tap **F** to cycle. These are lineup slots, separate from shirt numbers. Number keys already bound to another action keep their assignment. If you remap Switch, use its new key to cycle. The ten-second clock keeps running while you choose.
+[Full draft manual](README-Draft.md) · [Hosting instructions](README-Hosting.md)
 
-**Shootout order is tracked separately for each side.** A goal, a save or a miss uses up the taker's turn. Letting the timer run out also commits the selected player. A player marked **USED** cannot kick again until every outfielder on that team has taken a turn. This carries into sudden death. The last taker cannot immediately start the next rotation. In 1v1 your only outfielder takes every kick. Both teams follow the same rules online and offline.
+## Multiplayer connections
 
-**Goalkeepers** are excluded from the gold switch marker, **F** selection and assisted pass targeting. In 11v11, **G** still selects your keeper and you can distribute after a save.
+For a match without bidding, choose **Classic**. Both modes support the same connections.
 
-**All 19 hairstyles** have updated shapes at four distances. Check the front and back in the player editor with your hair color, highlights and accessories.
+| Where you’re playing | Choose | How to connect |
+| --- | --- | --- |
+| Same local network | **Same Wi-Fi** | Exchange an invite and reply. |
+| Different networks | **Internet direct** | Exchange an invite and reply. If the connection fails, try Internet relay. |
+| Different networks with the host helper | **Internet relay** | Blue runs the [hosting helper](README-Hosting.md) and sends the game invite. Red needs only the game HTML. |
+| Testing on one computer | **Two windows** | Open the same file twice in one browser profile, keep both windows visible and exchange codes. |
 
-**Ratings over 100** use `TUNE.ratings.over100Percent` in **dist/tuning.js**. The default `40` gives each extra point 40% of a normal point's effect. See [rating scaling](README-Tuning.md#rating-scaling-above-100) for examples and rebuild instructions.
+**Keep the private host key to yourself.** On Internet relay, share only the game’s guest invite, beginning with `NET18` for Classic or `NET33` for Draft. Approving a room shares all of Blue’s saved players with Red.
 
-## CPU defense
+## Controls
+
+| Input | Action |
+| --- | --- |
+| **W A S D** · **Shift** | Move relative to the camera. Hold Shift to sprint. |
+| **Mouse** · **Wheel** | Aim and look around. Scroll to zoom. |
+| **Left mouse** | Hold to charge a shot, then release to kick. |
+| **Right mouse** | Tap for a ground pass. Hold to lock a receiver, move the mouse to lead them and release to pass. |
+| **Q / E** · **X** | Toggle left or right curl. Tap the same key to clear it. X switches between curve and straight power mode. |
+| **Space** | Dribble in possession, poke on defense or dive as keeper. Sprint and press Space to slide tackle. |
+| **Double Space** | Perform your combo skill, a rainbow flick by default. |
+| **F / G / L** | Switch to the marked outfielder, control the keeper in 11v11 or toggle player lock. |
+| **Esc** | Pause and release the mouse. |
+
+Open **Controls** to change bindings, mouse sensitivity or graphics quality. Expand the full controls below for lob passes, set pieces and training shortcuts.
+
+## Manuals
+
+[Draft and bidding](README-Draft.md) · [Hosting and terminal commands](README-Hosting.md) · [Gameplay and AI tuning](README-Tuning.md)
+
+Choose a topic to expand it.
+
+<details>
+<summary><strong>Full controls, camera and dual monitors</strong></summary>
+
+### Default controls
+
+| Input | Action |
+| --- | --- |
+| WASD | Move relative to the camera. W follows the horizontal direction of your view. |
+| Mouse / wheel | Look and aim / zoom. Move the mouse up for more lift. |
+| Left mouse | Hold to charge. Release in green for accuracy or in the gold center for extra speed along the same path. Late shots scatter. |
+| Right mouse | Tap for ground. Hold to lock a receiver, move the mouse to lead and release to pass. Auto loft after 0.30 s. |
+| Wheel during pass lock | Down forces a ground pass. Up forces a lob. |
+| X | Toggle curve and power for both shooting and passing. |
+| Q / E | Toggle left / right curl for shots, passes and lobs. Repeat to clear. |
+| Shift | Sprint. |
+| Space | Tap for the standing, moving or sprinting skill. On defense, poke or sprint to slide. In goal, dive. |
+| Hold Space | Fourth skill, a drag back by default. |
+| Double Space | Combo skill, a rainbow flick by default. |
+| F | Switch to the marked outfielder, including while locked. Cycle eligible takers during free kicks and penalties. |
+| 1–9, 0 | Pick an outfielder from the taker panel before charging. Zero picks slot ten. |
+| G | Switch between your keeper and the outfield in 11v11. |
+| L | Toggle player lock. Right mouse calls for a pass from a teammate. |
+| T | Cycle Balanced, Attacking and Defending in 3v3, 5v5 and 11v11. |
+| C | Recenter the camera. |
+| H / R | Toggle hints / reset training. |
+| Escape | Pause and release the cursor. |
+
+Open **Controls** to remap actions or change sensitivity. If a browser reserves a key combination, tap the mode key separately or remap it.
+
+### Camera
+
+The solid navy sky replaces the city skyline. The stands, roof, floodlights and boards stay fixed around the pitch. You can turn freely left or right. Vertical camera elevation stays between 12.6° and 44.7° at every zoom level.
+
+Use the wheel to pull back to 18 m in 1v1, 21 m in 3v3, 24 m in 5v5 or 29 m in 11v11. At the limit, the camera rises and adjusts framing near the boundary. Mouse aim remains independent of the framing correction. Near-side boards and netting yield to the camera to keep the pitch visible. Press C to recenter.
+
+### Dual monitors
+
+Click the pitch to capture your mouse if prompted. The first click only captures the mouse. Press Esc to pause and release it, then click Resume to recapture. If blocked, allow mouse lock or open Play-Strikeflow.html directly in Chrome or Edge. Play unlocked permits the cursor to leave the game until you pause and resume.
+
+</details>
+
+<details>
+<summary><strong>Training drills, shooting, passing and defending</strong></summary>
+
+### Training
+
+Open **Training**, choose a pitch size and select the **GK** card before you start. Search by name, number, position or trait. Choose **Use Average Joe** for 50 in every stat. The card shows the adjusted Goalkeeping rating after position penalties. A keeper cannot also take an outfield slot on the same side. Your saved keeper follows you across drills and sizes. This choice is stored separately from your starting lineups.
+
+| Drill | Who is in goal | What to practice |
+| --- | --- | --- |
+| Free play | Opposing CPU keeper | Shoot, follow rebounds or combine with your teammates. Pick 1v1 to work alone against the keeper. Smaller pitches start you closer to the narrower goal. |
+| Dribble 1v1 | Opposing CPU keeper | Beat the defender, then finish. Choose the defender on the CPU tab. |
+| Tackle 1v1 | Your CPU keeper | Close down the striker with cover behind you. |
+| Play GK | You | Pick the keeper and CPU striker separately. Move to start. Read the striker's windup, move with **A/D** and tap **Space** to dive. Shots repeat from different angles. Rookie gives you more time. |
+
+Press **R** for another attempt without clearing the session totals. **Pause → Restart** clears the totals. In Play GK the purple meter shows when you can dive again. In the other drills, **Open goal** temporarily removes the keeper without deleting your choice. The counters track shot attempts, keeper stops and goals separately. A keeper can stop a dribble or collect a pass without a shot being taken.
+
+### Shot timing
+
+Aim low for a faster, flatter strike. Aim higher to clear a defender. Release early for less range or late for more scatter. Higher TEC widens the timing windows. Higher Finesse adds bend while bringing the end of the curve closer to your aim.
+
+### Playing a through ball
+
+1. Point at a teammate. The cyan ring and the name on the lower right identify the target. Hold **right mouse** to lock that player. Moving the mouse now moves the destination, so you can look down a lane and lead a runner without switching targets.
+2. Push the mouse forward to pass farther up the screen. Pull back to shorten the pass or move sideways to split defenders. The dotted line connects the runner to the target. **Lead** shows the added distance beyond their predicted run. **Pass** shows the total distance from the ball.
+3. Tap for a ground ball or hold for 0.30 seconds to loft it. While locked, **scroll down** to keep it on the ground for as long as you need to aim, or **scroll up** for an immediate loft. **Q/E** add curl and **X** selects a straight pass.
+4. Release to play the ball. The mouse returns to camera control and the wheel returns to zoom. Corners and throw-ins keep their dedicated controls. Without a teammate in range, aim a pass into space as before.
+
+The shaded circle shows the possible error around the requested point in metres. It turns amber above a 2.5 m radius. An ordinary runner and a nearby second option both attack a pass that splits their zones. A player flagged offside stays out of the play. A tackle, interception, bad first touch or an early boundary crossing can still interrupt a perfect pass.
+
+**Passing** controls pace and range and helps reduce scatter. **Pass accuracy** and **Vision** tighten the circle and allow longer leads. Older players start with their Passing rating in the new accuracy slot. When both adjusted accuracy and vision reach 200, there is no random miss. Position penalties apply before the game calculates the circle. For the same 10.4 m lead in our test, setting all three ratings to 50, 100 and 200 gave radii of 1.92 m, 0.89 m and 0 m.
+
+### Switching and tackling
+
+- Tap **Q** or **E** for left or right curl. Tap the same key again for a normal kick. The choice lasts across possessions and restarts in this match. **X** switches to straight power shots and line passes. Switching back restores the selected curl.
+- Aim at an outfield teammate. **F** takes control of the player with a small gold chevron beneath their name. The cyan ring still indicates the assisted pass target. Turn the camera if nobody is highlighted. You can switch before kickoff, while attacking or while defending.
+- **L** locks you to your current player during passes, turnovers and goals. Set pieces temporarily give you the taker or, in 11v11, the defending keeper. **F** moves the lock deliberately. In 11v11 you can also use **G**. Tap **L** again to restore automatic switching. When a teammate has the ball, tap **right mouse** to request a pass. The AI can decline a blocked or distant pass.
+- For a slide tackle, move and press **Shift + Space**. The wait between slides is 3.4 to 4.2 seconds depending on stamina. **Quick Slide** cuts that to 1.7 to 2.1 seconds. Each slide still costs 15% stamina. Release Shift to poke after the shorter 1.18-second recovery. The HUD displays the recovery time for the selected action.
+
+### CPU defense
 
 **CPU defenders now choose when to tackle based on their position and Defense.** This applies to opponents and AI teammates in solo and multiplayer. A controlled player keeps the original manual tackle controls, reach, recovery and foul rules.
 
@@ -39,134 +175,10 @@ Higher Defense makes a CPU player more willing to challenge and more likely to g
 
 **Adjust the balance** in [README-Tuning.md](README-Tuning.md#cpu-tackle-decisions). The settings apply to the host simulation. Use v35 on both computers.
 
-## Starting lineup editor
+</details>
 
-Open **Play match** and click any starting position to edit the whole team in one window. The same tools work for your CPU opponent and for both teams online.
-
-- **Pick several players.** Select a position on the pitch, then a name. Filling an empty spot advances to the next opening when there are unused players. Replacing a starter keeps that spot selected.
-- **Move or swap.** Drag a starter onto another position, or select a starter, press **Move / Swap** and choose the destination. Two occupied spots trade players. **Undo** reverses a pick, swap, formation change or **Best fit**.
-- **Try a formation in 11v11.** Changing formation inside the editor keeps your goalkeeper and rearranges the same outfield players by role, side and position fit. The highlighted player follows the move. **Best fit** can instead choose a new team from the roster.
-- **Save once in solo play.** **Apply lineup** saves all changes to the final formation, replacing any lineup already saved for that formation. Other formations keep their saved teams. **Cancel** or Escape discards the draft. To load a different saved lineup, use the formation menu on the match setup screen. In 1v1, selecting a player still takes one click.
-- **Play online.** Both players should use v35. Red confirms with **Ready** and can choose **Edit lineup** before kickoff. After a change Red must confirm again. Blue can keep editing until **Kick off**. Online picks stay in the room and leave solo saves untouched.
-
-## Tuning the game
-
-[dist/tuning.js](dist/tuning.js) now holds 595 numeric settings across 26 sections, plus the shooting controls, pitch tables, formations, AI difficulty, player presets and key bindings. Start with the [tuning guide](README-Tuning.md) and its [quick settings](README-Tuning.md#quick-settings).
-
-Save the source file, run `python .\build.py` in the extracted game folder, then reopen **Play-Strikeflow.html**. The packaged game is already built. Both online players should use the same rebuilt copy.
-
-## Dual monitors
-
-Click the pitch to capture your mouse if prompted. The first click only captures the mouse. Press Esc to pause and release it, then click Resume to recapture. If blocked, allow mouse lock or open Play-Strikeflow.html directly in Chrome or Edge. Play unlocked permits the cursor to leave the game until you pause and resume.
-
-## Start here
-
-Extract the ZIP and double-click **Play-Strikeflow.html**. Use a current desktop browser with a keyboard and mouse. Solo matches, training and same-network play need no installer. For separate networks see **Internet relay** below.
-
-**Keep your old players.** Open the game where your players appear and select **My players → Export**. In v35, choose **My players → Import** and open that export if your roster hasn't carried over. Save a backup before moving the game, switching browser profiles or clearing site data. Each game address or extracted file may have separate browser storage.
-
-## Open-play shooting in v35
-
-CPU players look for a shot earlier when they have room. They check both corners before a longer attempt. If both lanes are blocked, they can advance or look for a pass. The usual close-range finishing logic still applies.
-
-At 50 Shot strength on Balanced, the team AI looks for openings up to 23 metres from goal. Attacking adds 2.5 metres and Defending subtracts 2.5 metres. Stronger shooters can try from a little farther out. The smaller goal in 1v1 uses a separate 10-metre range.
-
-To adjust those distances, edit `AI_SHOT_RANGE` and `AI_DUEL_SHOT_RANGE` near the top of **dist/tuning.js**. Rebuild with `python .\build.py` and refresh the game.
-
-To practise goalkeeping, choose **Training → Play GK**. The extra badge on the main menu has been removed.
-
-## Goalkeeper changes in v24
-
-- Keepers move up with their team to offer a back pass and retreat when possession changes. They shuffle toward the near post for wide attacks and close down central breakaways when a defender cannot cover.
-- On a through ball, the keeper checks the ball’s height, nearby defenders and the nearest opponent before coming out. A **Sweeper keeper** starts higher and can claim balls farther from goal. For a lob, the keeper backpedals toward the line. Press **G** to take control yourself.
-- Elite keepers react later and cover less ground than in v23. Elite outfield settings and the Pro goalkeeper settings are unchanged. The same positioning logic runs on both teams.
-
-In two automated shot sets at 50 Goalkeeping, Pro saved 1,394 of 2,408 on-target shots and Elite saved 1,776. That is **27.4% more saves** for Elite. Results depend on keeper ratings, traits, shot selection and pressure. The simulation resolves each attempt through movement and ball contact.
-
-To tune the keeper yourself, search for **LEVELS** in **dist/tuning.js**. Under Elite, `save` is the base delay in seconds, `keeper` sets lateral speed in m/s and `reach` affects glove coverage. The positioning code is in `keeperShape`, `keeperClaim` and `keeper`. Rebuild after editing with `python .\build.py`.
-
-## Tune shooting in VS Code
-
-Hold **left mouse** to shoot. Release in green for full accuracy. Release in the **gold band** to send the ball down the same path **15% faster**. If a green shot takes 1.15 seconds to reach the goal, the matching gold shot takes 1.00 second. Its height, bend, bounce point and roll stay the same until contact. Keepers and defenders have less time to reach it. Deflections and new touches end the bonus. The gold bonus applies only to human shots.
-
-The player editor shows both timing windows beside **TEC**. The match uses the TEC rating after any position adjustment. With the default settings, the timing marker reaches the middle of gold after 740 ms.
-
-| TEC | Gold window | Hold time |
-|---:|---:|---:|
-| 0 | 40 ms | 720–760 ms |
-| 50 | 60 ms | 710–770 ms |
-| 100 | 80 ms | 700–780 ms |
-| 150 | 100 ms | 690–790 ms |
-| 200 | 120 ms | 680–800 ms |
-
-Open **dist/tuning.js** in VS Code and change the numbers near the top.
-
-```js
-const SHOT_SPEED_MULTIPLIER = 1.10;
-const SHOT_WINDOW_BONUS_MS = 40;
-const PERFECT_SHOT_WINDOW_MS = 60;
-const PERFECT_SHOT_BONUS_PERCENT = 15;
-const PERFECT_SHOT_TEC_MS_PER_50 = 20;
-```
-
-- **Speed** scales normal, curved and power shots, including CPU shots. Use `1.00` for v20 speed, `1.10` for 10% faster or `1.20` for 20% faster. At 50 Shot strength, the default flat power shot limit rises from 38 to 41.8 m/s. Actual pace depends on aim, movement, charge and traits. Pass speeds stay the same.
-- **Timing** adds milliseconds to the end of the green zone. At 50 TEC, 40 extends the release window from 620–820 ms to 620–860 ms. Set it to `0` for v20 timing. The start of the green zone stays the same.
-- **Gold width** sets the duration in milliseconds at 50 TEC. The band stays centered inside green. It can use up to 80% of the green window.
-- **Gold speed bonus** applies only to the ball's travel time. Use `15` for +15% speed or `25` for +25%. The trajectory preview stays fixed as the marker crosses from green into gold. Shot strength, curl and lift keep their green values.
-- **TEC scaling** adds `PERFECT_SHOT_TEC_MS_PER_50` milliseconds for each 50 TEC above 50 and subtracts proportionally below 50. Set it to `0` for a fixed gold width.
-- **Disable** the gold band and bonus by setting either `PERFECT_SHOT_WINDOW_MS` or `PERFECT_SHOT_BONUS_PERCENT` to `0`.
-- To buff only one player, leave the global settings alone and edit **My players → Stats → Shot strength** or **TEC**.
-
-Save the file, then run this in the VS Code PowerShell terminal from the folder containing **build.py**.
-
-```powershell
-python .\build.py
-```
-
-Reopen or refresh **Play-Strikeflow.html**. For multiplayer, give both players the same rebuilt HTML so the aim preview matches the host simulation. The guest meter runs locally. The host measures the time between button presses and releases, so uneven network delay can affect very close calls. For quick testing you can open **dist/index.html** and reload it after saving the source. A different file address may have separate roster storage.
-
-## Playing a through ball
-
-1. Point at a teammate. The cyan ring and the name on the lower right identify the target. Hold **right mouse** to lock that player. Moving the mouse now moves the destination, so you can look down a lane and lead a runner without switching targets.
-2. Push the mouse forward to pass farther up the screen. Pull back to shorten the pass or move sideways to split defenders. The dotted line connects the runner to the target. **Lead** shows the added distance beyond their predicted run. **Pass** shows the total distance from the ball.
-3. Tap for a ground ball or hold for 0.30 seconds to loft it. While locked, **scroll down** to keep it on the ground for as long as you need to aim, or **scroll up** for an immediate loft. **Q/E** add curl and **X** selects a straight pass.
-4. Release to play the ball. The mouse returns to camera control and the wheel returns to zoom. Corners and throw-ins keep their dedicated controls. Without a teammate in range, aim a pass into space as before.
-
-The shaded circle shows the possible error around the requested point in metres. It turns amber above a 2.5 m radius. An ordinary runner and a nearby second option both attack a pass that splits their zones. A player flagged offside stays out of the play. A tackle, interception, bad first touch or an early boundary crossing can still interrupt a perfect pass.
-
-**Passing** controls pace and range and helps reduce scatter. **Pass accuracy** and **Vision** tighten the circle and allow longer leads. Older players start with their Passing rating in the new accuracy slot. When both adjusted accuracy and vision reach 200, there is no random miss. Position penalties apply before the game calculates the circle. For the same 10.4 m lead in our test, setting all three ratings to 50, 100 and 200 gave radii of 1.92 m, 0.89 m and 0 m.
-
-## Gameplay and multiplayer
-
-- **Multiplayer** offers Rookie, Pro and Elite. Blue selects the starting difficulty. Either player can change it during team selection. Both teams use the same setting. Changing the time or difficulty resets Ready. Both players should open v35.
-- **Goalkeeping** has a stronger effect on reaction delay, reading a bend, lateral movement, glove coverage and handling. Average Pro keepers react later and cover less ground. Press **G** for manual control in 11v11.
-- **Shots** gain more speed from Shot strength. Aim low for a faster, straighter drive. Loft trades speed for height. The ball keeps moving forward as gravity brings it down. Extra distance-based braking applies only while rolling.
-- **Defense** affects challenges that make late contact with the carrier’s legs. Each challenge gets one foul check. The probability is `(1 − Defense / 200)²` after position adjustments. At 50 it is 56.25%, at 100 it is 25%, at 150 it is 6.25% and at 200 it is zero. Clean tackles and misses never trigger the check. Avoiding a whistle does not automatically win the ball.
-- **Golden Defense** completely removes foul calls on that player’s challenges. **Poacher** increases speed by 5% when a player runs toward a led pass for them, including a shared run. The boost ends when the ball reaches the target, possession changes or the runner is exhausted.
-
-## Training in v35
-
-Open **Training**, choose a pitch size and select the **GK** card before you start. Search by name, number, position or trait. Choose **Use Average Joe** for 50 in every stat. The card shows the adjusted Goalkeeping rating after position penalties. A keeper cannot also take an outfield slot on the same side. Your saved keeper follows you across drills and sizes. This choice is stored separately from your starting lineups.
-
-| Drill | Who is in goal | What to practice |
-| --- | --- | --- |
-| Free play | Opposing CPU keeper | Shoot, follow rebounds or combine with your teammates. Pick 1v1 to work alone against the keeper. Smaller pitches start you closer to the narrower goal. |
-| Dribble 1v1 | Opposing CPU keeper | Beat the defender, then finish. Choose the defender on the CPU tab. |
-| Tackle 1v1 | Your CPU keeper | Close down the striker with cover behind you. |
-| Play GK | You | Pick the keeper and CPU striker separately. Move to start. Read the striker's windup, move with **A/D** and tap **Space** to dive. Shots repeat from different angles. Rookie gives you more time. |
-
-Press **R** for another attempt without clearing the session totals. **Pause → Restart** clears the totals. In Play GK the purple meter shows when you can dive again. In the other drills, **Open goal** temporarily removes the keeper without deleting your choice. The counters track shot attempts, keeper stops and goals separately. A keeper can stop a dribble or collect a pass without a shot being taken.
-
-## Visuals and gameplay in v35
-
-- Open **My players**, drag the preview left or right to rotate the player and click **Close-up** for a closer look. The rotation buttons still work. Use **Style** to try the 19 hairstyles, accessories, skin tones and boots.
-- The editor and matches share 3D meshes. A 13-bone rig bends the knees, moves the feet, turns the head and rolls the hips through a keeper dive. Team kits wrap around the torso and carry the player's name and number.
-- The pitch and stadium retain the fixed sky color. Matches use WebGL 2 for the players when available. If acceleration is unavailable or stalls, the game draws the same models in software with simpler geometry at distance. For a demanding 11v11 match, try **Controls → Graphics → Performance**.
-- Keepers position themselves between the posts and the ball, predict its flight after their reaction delay and commit to dives. Difficult saves can leave a rebound. A striker in Play GK chooses a target before contact.
-- Outfield players read passing lanes, look for a supporting pass under pressure and estimate when a high or curling ball will drop into reach. A hard pass pushes farther away from a less skilled receiver. Sharp changes of direction take a moment to brake. Post and crossbar rebounds depend on the angle of contact.
-- Your existing v19 through v34 roster JSON can be imported. Keep your populated master file separate from the roster in this ZIP. Use v35 and a fresh invitation on both sides so the new settings match.
-
-## Match rules in v35
+<details>
+<summary><strong>Offside, restarts, goalkeepers and penalty shootouts</strong></summary>
 
 ### Playing the line
 
@@ -195,45 +207,36 @@ These are the default controls. The prompts follow your bindings. The game model
 
 Tied at full time? Both teams play two extra halves, each one-sixth of the original match. A three-minute game adds two 30-second halves. If still tied, each team takes up to five penalties, alternating Blue and Red. The shootout ends as soon as the trailing team cannot catch up. At five each, a tie continues in paired sudden death. A save or miss ends that attempt. The scoreboard and results screen keep the shootout tally separate.
 
-## Choose your CPU opponent
-
-1. If you have a saved roster JSON file, open **My players → Import** once. The game reads both master files and player exports. Keep your existing master file separate from the roster bundled with this game.
-2. Open **Play match** and choose a size. Under **Your team**, set your starters and tactics. Select **CPU team** to switch to the opponent’s red lineup. Each counter shows how many roles have a custom player.
-3. Choose a role and search by name, shirt number, position or trait. The pitch highlights your selection. Fill several spots or swap two starters in the same window. Select **Apply lineup** to keep a partial or complete team. **Cancel** discards your changes. A 1v1 pick is saved immediately.
-4. For an automatic opponent, click **Best fit** on the CPU side before making manual changes. It rebuilds the CPU lineup from players outside your current starting team. If all saved players already start for you, you can still pick them manually for the CPU. The same player can play once on each side.
-5. Use **Clear** to reset just the displayed side. Empty roles get a replacement with 50 in each rating. Select **Kick off** from either side. You always control Blue.
-
-Both teams keep separate lineups for each size and 11v11 formation in this browser. Restart keeps the same matchup. Your selected difficulty controls the AI, and assigned players use their own ratings, position adjustments, traits and equipped moves. For 1v1 training, **Dribble** and **Tackle** share a separate opponent slot. Free play has no outfield opponents. Each drill has its own keeper controls as described above.
-
-To move saved lineups between computers, use **My players → Export** and then **Import** into an empty local roster. Importing into a populated roster only adds unused player numbers and preserves the destination’s lineups.
-
-## Build and select your team
-
-- Open **My players → Browse roster** to browse up to 99 saved players. Use the wheel or search by name, trait, role or shirt number. Type `#5` for an exact number. Filter by main or secondary position and sort by overall, name or number. The two speeds in each row are off-ball and on-ball ratings, in that order.
-- In **Play match**, click a starting position. In **Multiplayer**, Blue and Red each see their own formation from their attacking perspective. Choose a formation in 11v11 or use the fixed shape in smaller matches. Click a position to highlight the exact spot, including when several players share a role.
-- Select a name to fill the highlighted spot. **Best fit** sorts main positions first, followed by players with Adaptability, secondary positions and other positions. It shows each candidate’s adjusted overall. Selecting another starter swaps the two slots. **Use Average Joe** clears the spot to a replacement rated 50 in every stat.
-- Older rosters inherit the saved Speed rating for Speed with ball. At equal ratings, dribbling costs 5% of your pace. Now you can change either rating independently. A new overall score includes both ratings. Importing an older roster preserves its ratings. The new tuning sets the running speeds.
-
-## Goalkeepers in v35
+### Goalkeepers
 
 The goal openings are now 4.4 × 2.15 m in 1v1, 6.2 × 2.47 m in 3v3, 7 × 2.62 m in 5v5 and 8 × 2.62 m in 11v11. The small marked goal area is about 10% wider and deeper. The penalty area and pitch dimensions are unchanged.
 
 - In 1v1, 3v3 and 5v5 you stay on an outfielder after a save and during a goal kick. Move into space for the outlet. You can aim an unassisted back pass at the keeper. During a penalty the defending camera follows the AI keeper.
 - In 11v11, Auto gives you the keeper on a save or goal kick. Point the camera at a teammate. Check their name and distance under the score and the cyan ring at their feet. The gold chevron is for switching.
 - Tap **right mouse** for a ground pass or hold for at least 0.3 seconds to loft it. **Q/E** apply curl. In straight mode **X**, the ball follows your aim. Use **left mouse** to clear. Auto follows your pass back into the field.
-- Solo play gives you time to aim. In multiplayer, a 10-second countdown ends with a pass using the current aim. Use v35 on both computers. Use the included host helper and a new invite.
+- Solo play gives you time to aim. In multiplayer, a 10-second countdown ends with a pass using the current aim.
 - In 11v11, **G** switches between the goalkeeper and an outfielder. Use **WASD** inside the penalty area. Tap **Space** to dive toward your movement side or toward the ball if standing still. The keeper catches balls within reach.
 - **L** keeps you on the selected player. If locked to an outfielder, the AI handles saves and distribution. If locked to the keeper, you stay in goal after the pass. Open **Controls** to remap the keys.
 
-## Playing v35
+</details>
 
-- Tap **Q** or **E** for left or right curl. Tap the same key again for a normal kick. The choice lasts across possessions and restarts in this match. **X** switches to straight power shots and line passes. Switching back restores the selected curl.
-- Aim at an outfield teammate. **F** takes control of the player with a small gold chevron beneath their name. The cyan ring still indicates the assisted pass target. Turn the camera if nobody is highlighted. You can switch before kickoff, while attacking or while defending.
-- **L** locks you to your current player during passes, turnovers and goals. Set pieces temporarily give you the taker or, in 11v11, the defending keeper. **F** moves the lock deliberately. In 11v11 you can also use **G**. Tap **L** again to restore automatic switching. When a teammate has the ball, tap **right mouse** to request a pass. The AI can decline a blocked or distant pass.
-- For a slide tackle, move and press **Shift + Space**. The wait between slides is 3.4 to 4.2 seconds depending on stamina. **Quick Slide** cuts that to 1.7 to 2.1 seconds. Each slide still costs 15% stamina. Release Shift to poke after the shorter 1.18-second recovery. The HUD displays the recovery time for the selected action.
-- Remap any of these keys in **Controls**. All new actions work on either multiplayer team. For the same menus on both computers, open the v35 HTML on each. The Windows helper now lets Cloudflare choose its connection protocol. See **README-Hosting.md** for the terminal commands.
+<details>
+<summary><strong>Creating players, saving rosters and moving to another computer</strong></summary>
 
-## Keep one master roster
+### Create your squad
+
+Open **My players** or **Manage roster** in match setup. Choose **New player**, enter a name and choose a unique shirt number from 1 to 99. The same model appears in the preview and in play. Use the side controls to rotate it.
+
+- **Stats** has unlimited allocation. You can set all 17 independent ratings to 200 at the same time. Each starts at 50. From 0 to 49 the skill is below average, with 0 the weakest playable level. 50 is average, 51–99 is above average, and 100 is A level. Scores from 101 through 200 represent exceptional ability. With the supplied settings, each additional point above 100 in most skills produces 40% of the increase from a point below 100. For example, well-timed power shots at the default aim with 50, 100 and 200 shot strength launch at about 37.7, 49.1 and 58.1 m/s without traits. Long shots still lose momentum. Try a preset or reset the ratings to 50.
+- **Positions** lets you choose one main position and any secondary positions. A starter gets 100% of each stat in their main role, 97% in a secondary role and 90% anywhere else. A rating of 200 becomes 194 or 180. With Adaptability, all three stay at 200. These adjustments apply to match ratings before the scaling curve. The saved player stays unchanged. The displayed overall is the rounded mean of the independent ratings.
+- **Style** includes 19 hairstyles, 12 hair colors, four builds, 18 accessories and nine accent colors. You can combine accessories and use **Clear gear** to remove them. Choose skin and boots on the left. Build and gear are cosmetic. They do not change reach, speed or collision size.
+- **Traits** are optional and exclusive to custom players. Choose any combination. Ball chaser and Off-ball movement guide AI runs. Poacher speeds up a through-ball run. Trap helps control fast and high passes. Defensive wall improves reach and reads. Dribbler extends a successful feint's stun. Perfect pass improves range and accuracy. Second wind boosts stamina recovery. Quick hands improves saves. Dead ball adds curl and reduces the impact of a late release.
+- **Moves** lets you choose any of the 18 dribbles for each of five inputs. Tap Space while standing, moving or sprinting, hold it for 0.36 seconds, or tap twice within 0.34 seconds. You can use the same move in several slots. A first-tap flick winds up long enough for you to switch to a hold or double tap before the ball leaves your feet.
+- Each dribble costs **10% stamina**, or 5% with Effortless Dribbler. A hold or double tap counts as one move. For a controlled outfielder with a Stamina rating of 50, sprinting costs 20% per second off the ball and 25% on the ball with or without Ball carrier. Base recovery is 15% per second. After exhaustion, recover above 35% to sprint again.
+
+Choose **Save to roster** before switching players. Use **Export** for a JSON backup before moving or renaming the game file or clearing browser data. Browser saves are local to each game address. **Import** accepts older rosters. Missing ratings default to 50 except for Speed with ball, which starts at the old Speed rating. Duplicate shirt numbers are skipped. Import into an empty roster to restore manual lineups along with the players. Importing into an existing roster adds new players and preserves current lineups.
+
+### Keep one master roster
 
 The supplied **Master-Roster.json** contains 57 saved players. Copy it to a permanent folder before linking, so extracting another build won't overwrite it. Your normal **Save to roster** also keeps a local copy under `strikeflow-players-v1` in your browser's local storage.
 
@@ -246,67 +249,32 @@ A shirt number identifies one player. Single-player updates require the same nam
 
 If file linking is unavailable, **Open in download mode** reads your master and downloads a new copy after each change. Keep the newest copy and reopen it next session. **Download new master** starts a fresh file containing all your saved local players. Neither option makes a cloud account or synchronizes devices in the background.
 
-## Match length and graphics
+</details>
 
-- **Play match → Match length** offers 1 through 10 minutes, then 12, 15, 20, 25, 30, 45, 60 and 90 minutes. The default is three minutes. All sizes including 1v1 use the clock. A shot already in flight can finish at the whistle. Training stays untimed.
-- In **Multiplayer**, Blue sets the starting length. Both players can change it during lineup selection. Changing it cancels any previous Ready confirmation. Red confirms the displayed length with **Ready** and Blue starts with **Kick off**.
-- **Controls → Graphics** defaults to **Auto**. Sustained slow frames reduce rendering resolution and distant detail. Select **Performance** to start in that mode, especially on laptops and in 11v11. **High detail** keeps full player detail. Each device can choose independently.
-- Guest movement is smoothed between updates. When the network backs up, the game skips stale position updates and keeps input events. Network delay can still cause late reactions.
+<details>
+<summary><strong>Ratings and traits by position and skill</strong></summary>
 
-## Play with a friend
+### Player ratings
 
-Use the same v35 build and settings on both computers. For Internet relay, Classic uses HOST18 and NET18. [Draft](README-Draft.md) uses HOST18 and NET33. Same Wi-Fi, Internet direct and Two windows each use an invite and reply for either mode. Use a fresh invite from this release. The guest only needs **Play-Strikeflow.html**. Use one computer per person and keep both games in the foreground. Choose one connection method, then complete **Verify and play** below.
-
-### Classic internet relay for different networks
-
-Use this when a direct invitation fails across routers. This option uses a temporary Cloudflare Quick Tunnel. Only the host runs the helper. No port forwarding is needed.
-
-1. **Host setup, once.** Install [Python 3.10 or later](https://www.python.org/downloads/) and [cloudflared](https://developers.cloudflare.com/tunnel/downloads/). On Windows use `winget install --id Cloudflare.cloudflared --exact` for cloudflared. On macOS use `brew install cloudflared` if you have Homebrew. Reopen the terminal after installation.
-2. **Host, each match.** Double-click **Host-Internet.cmd** in the extracted folder on Windows. On macOS or Linux, open that folder in a terminal and run `python3 -I relay/host.py`. Keep the terminal open. A private line beginning with **HOST18** should appear. Never send anyone this line or a screenshot of the terminal.
-3. Open **Play-Strikeflow.html → Multiplayer → Internet relay**. Pick team size and time, paste the entire **HOST18** line into **Private host key** and select **Create invite**. Send only the game's **NET18** invitation privately to your friend. Anyone holding it may attempt to take the guest seat. Pair within 10 minutes of starting the helper.
-4. **Guest.** Paste the full **NET18** invitation into **Multiplayer → Invite code** and click **Join with code**. The game selects the relay automatically. There's no reply code on this route.
-5. Compare the security code as described below. Leave the helper running until the match ends. Press Ctrl+C to close it. A disconnect closes the room. Start a fresh helper for each match. Sessions are capped at three hours after pairing.
-
-**What gets shared.** The helper binds to a random loopback port and publishes a temporary WebSocket endpoint for this match. It serves no game files or directories. Cloudflare handles the tunnel and can see network metadata and connection tickets. The game encrypts the roster and gameplay messages before sending them. The invitation carries the encryption secret, so keep it private. Quick Tunnels are intended for testing and may be unavailable or interrupted. Use direct play or your own TURN service if needed.
-
-**Troubleshooting.** If the helper cannot start, check `cloudflared --version` and your Python version. Existing cloudflared configuration can interfere with Quick Tunnels. See [Cloudflare's Quick Tunnel notes](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). If pairing fails, use the standalone game on both devices, check that the host window stayed open and create a fresh room. Keep your firewall enabled.
-
-### Direct play and same-computer testing
-
-- **Same Wi-Fi · direct** uses WebRTC with no outside matchmaking service.
-- **Internet direct** gathers possible routes through Google STUN. Some routers still need a relay. You can expand **Optional TURN relay for this device** and enter your own secure TURN URL, temporary username and password before creating or joining. A typical URL looks like `turns:relay.example.com:443?transport=tcp`. The game keeps credentials out of invitation codes and saved preferences. Direct play may reveal IP addresses to peers and the selected network services.
-- **Two windows** is for testing in two visible windows of the same browser profile at the same game address. The keyboard and mouse follow the focused window.
-
-For these three options, Blue selects **Create invite → Copy code** and sends the code privately. Red enters it in **Multiplayer** and selects **Join with code**. Red sends the reply code back to Blue, who pastes it and selects **Connect**. Use the full codes within ten minutes. Open **tests/webrtc.html** for a local diagnostic if needed. A successful local check cannot guarantee a route between different networks.
-
-### Verify and play
-
-1. Compare all three groups of the security code by voice or another trusted channel. If any differ, both players should close the room. When they match, Blue checks the confirmation box and selects **Approve & share roster**.
-2. Approval shares all saved local players including names, numbers, appearances, stats, moves and traits. Avoid personal information. The guest game holds them in memory and has no write access to the host's file. A recipient can still keep a copy.
-3. Each team chooses from the host's roster. Each player can appear once per team. Empty slots get teammates with all ratings at 50. In 11v11 each side chooses a formation. In 3v3, 5v5 and 11v11 each side can also set its own mentality and change it during play with **T**. Both teams use the AI difficulty shown in the lobby.
-4. Confirm the match length and AI difficulty. Red clicks **Ready** and Blue clicks **Kick off**. Red can choose **Edit lineup** before kickoff and then confirm again. The green stripe on the scoreboard marks your side. Move with WASD. Click the pitch for mouse capture if needed. Escape pauses both sides. Each player who paused must resume. Returning to the menu ends the room.
-
-The host runs physics, scoring and timing. This game is designed for trusted friends. It has no independent referee or ranked anti-cheat service.
-
-
-## Camera
-
-The solid navy sky replaces the city skyline. The stands, roof, floodlights and boards stay fixed around the pitch. You can turn freely left or right. Vertical camera elevation stays between 12.6° and 44.7° at every zoom level.
-
-Use the wheel to pull back to 18 m in 1v1, 21 m in 3v3, 24 m in 5v5 or 29 m in 11v11. At the limit, the camera rises and adjusts framing near the boundary. Mouse aim remains independent of the framing correction. Near-side boards and netting yield to the camera to keep the pitch visible. Press C to recenter.
-
-## Create your squad
-
-Open **My players** or **Manage roster** in match setup. Choose **New player**, enter a name and choose a unique shirt number from 1 to 99. The same model appears in the preview and in play. Use the side controls to rotate it.
-
-- **Stats** has unlimited allocation. You can set all 17 independent ratings to 200 at the same time. Each starts at 50. From 0 to 49 the skill is below average, with 0 the weakest playable level. 50 is average, 51–99 is above average, and 100 is A level. Scores from 101 through 200 represent exceptional ability. With the supplied settings, each additional point above 100 in most skills produces 40% of the increase from a point below 100. For example, well-timed power shots at the default aim with 50, 100 and 200 shot strength launch at about 37.7, 49.1 and 58.1 m/s without traits. Long shots still lose momentum. Try a preset or reset the ratings to 50.
-- **Positions** lets you choose one main position and any secondary positions. A starter gets 100% of each stat in their main role, 97% in a secondary role and 90% anywhere else. A rating of 200 becomes 194 or 180. With Adaptability, all three stay at 200. These adjustments apply to match ratings before the scaling curve. The saved player stays unchanged. The displayed overall is the rounded mean of the independent ratings.
-- **Style** includes 19 hairstyles, 12 hair colors, four builds, 18 accessories and nine accent colors. You can combine accessories and use **Clear gear** to remove them. Choose skin and boots on the left. Build and gear are cosmetic. They do not change reach, speed or collision size.
-- **Traits** are optional and exclusive to custom players. Choose any combination. Ball chaser and Off-ball movement guide AI runs. Poacher speeds up a through-ball run. Trap helps control fast and high passes. Defensive wall improves reach and reads. Dribbler extends a successful feint's stun. Perfect pass improves range and accuracy. Second wind boosts stamina recovery. Quick hands improves saves. Dead ball adds curl and reduces the impact of a late release.
-- **Moves** lets you choose any of the 18 dribbles for each of five inputs. Tap Space while standing, moving or sprinting, hold it for 0.36 seconds, or tap twice within 0.34 seconds. You can use the same move in several slots. A first-tap flick winds up long enough for you to switch to a hold or double tap before the ball leaves your feet.
-- Each dribble costs **10% stamina**, or 5% with Effortless Dribbler. A hold or double tap counts as one move. For a controlled outfielder with a Stamina rating of 50, sprinting costs 20% per second off the ball and 25% on the ball with or without Ball carrier. Base recovery is 15% per second. After exhaustion, recover above 35% to sprint again.
-
-Choose **Save to roster** before switching players. Use **Export** for a JSON backup before moving or renaming the game file or clearing browser data. Browser saves are local to each game address. **Import** accepts older rosters. Missing ratings default to 50 except for Speed with ball, which starts at the old Speed rating. Duplicate shirt numbers are skipped. Import into an empty roster to restore manual lineups along with the players. Importing into an existing roster adds new players and preserves current lineups.
+| Attribute | Gameplay effect |
+| --- | --- |
+| Dribble | Shorter touches, faster skill recovery and better odds of evading a poke |
+| TEC | Wider green and gold release windows |
+| Shot strength | Higher launch speed in both shooting modes |
+| Finesse | More bend on shots and passes. Higher ratings bring a curled shot’s first landing or goal-line crossing closer to your horizontal aim. Lift, timing and strength still matter. |
+| Speed | Running and sprinting pace without the ball |
+| Speed with ball | Independent dribbling pace, including sprints in possession. |
+| Stamina | More time sprinting and faster recovery |
+| Defense | Tackle reach, CPU challenge frequency and success, lower risk of a late foul |
+| Passing | Delivery range, speed and accuracy |
+| Pass accuracy | Smaller error radius and longer leads |
+| Off-ball movement | Attacking runs and pursuit of open space |
+| Pass receiving | First touch radius and control of high passes |
+| Positioning | Marking, anticipation and recovery to shape |
+| Acceleration | Speed of response to a direction change |
+| Vision | Lane selection, lead distance and precision |
+| Interception | Reading challenges and blocking loose balls |
+| Goalkeeping | Reaction, dive speed and catching radius |
 
 ### Stats and traits by category
 
@@ -395,16 +363,32 @@ All 17 ratings and 34 traits appear in the same order in the editor and viewer. 
 | Diving specialist | Gains extra reach during a goalkeeper dive. |
 | Sweeper keeper | Starts higher and comes farther out for breakaways and through balls. |
 
-## Select a lineup
+</details>
 
-Open **Play match**, choose a size, then assign each position from the roster. Select a player who is already in the lineup to swap slots. **Best fit** fills main roles first. It then uses adaptable players for openings before applying secondary or other position penalties. **Clear** empties all slots. Unfilled slots become named teammates with 50 in every attribute and no traits. Press **Apply lineup** to save all your changes to the selected size and formation. A 1v1 pick is saved immediately. You start in the first striker slot. Automatic switching follows the receiving player until you enable player lock. AI keepers handle every smaller match. In 11v11 you can also take control.
+<details>
+<summary><strong>Lineups, CPU opponents, formations and tactics</strong></summary>
 
-| Mode | Length × width | Lineup |
-| --- | --- | --- |
-| 1v1 | 80 × 52 m | One striker plus an extra AI keeper per side |
-| 3v3 | 80 × 52 m | Striker, centre back and AI keeper |
-| 5v5 | 120 × 78 m | Striker, two wide midfielders, centre back and AI keeper |
-| 11v11 | 240 × 156 m | Pick one of eight formations, each with a keeper |
+### Choose your CPU opponent
+
+1. If you have a saved roster JSON file, open **My players → Import** once. The game reads both master files and player exports. Keep your existing master file separate from the roster bundled with this game.
+2. Open **Play match** and choose a size. Under **Your team**, set your starters and tactics. Select **CPU team** to switch to the opponent’s red lineup. Each counter shows how many roles have a custom player.
+3. Choose a role and search by name, shirt number, position or trait. The pitch highlights your selection. Fill several spots or swap two starters in the same window. Select **Apply lineup** to keep a partial or complete team. **Cancel** discards your changes. A 1v1 pick is saved immediately.
+4. For an automatic opponent, click **Best fit** on the CPU side before making manual changes. It rebuilds the CPU lineup from players outside your current starting team. If all saved players already start for you, you can still pick them manually for the CPU. The same player can play once on each side.
+5. Use **Clear** to reset just the displayed side. Empty roles get a replacement with 50 in each rating. Select **Kick off** from either side. You always control Blue.
+
+Both teams keep separate lineups for each size and 11v11 formation in this browser. Restart keeps the same matchup. Your selected difficulty controls the AI, and assigned players use their own ratings, position adjustments, traits and equipped moves. For 1v1 training, **Dribble** and **Tackle** share a separate opponent slot. Free play has no outfield opponents. Each drill has its own keeper controls as described above.
+
+To move saved lineups between computers, use **My players → Export** and then **Import** into an empty local roster. Importing into a populated roster only adds unused player numbers and preserves the destination’s lineups.
+
+### Starting lineup editor
+
+Open **Play match** and click any starting position to edit the whole team in one window. The same tools work for your CPU opponent and for both teams online.
+
+- **Pick several players.** Select a position on the pitch, then a name. Filling an empty spot advances to the next opening when there are unused players. Replacing a starter keeps that spot selected.
+- **Move or swap.** Drag a starter onto another position, or select a starter, press **Move / Swap** and choose the destination. Two occupied spots trade players. **Undo** reverses a pick, swap, formation change or **Best fit**.
+- **Try a formation in 11v11.** Changing formation inside the editor keeps your goalkeeper and rearranges the same outfield players by role, side and position fit. The highlighted player follows the move. **Best fit** can instead choose a new team from the roster.
+- **Save once in solo play.** **Apply lineup** saves all changes to the final formation, replacing any lineup already saved for that formation. Other formations keep their saved teams. **Cancel** or Escape discards the draft. To load a different saved lineup, use the formation menu on the match setup screen. In 1v1, selecting a player still takes one click.
+- **Play online.** Both players should use v35. Red confirms with **Ready** and can choose **Edit lineup** before kickoff. After a change Red must confirm again. Blue can keep editing until **Kick off**. Online picks stay in the room and leave solo saves untouched.
 
 ### Tactics
 
@@ -429,57 +413,64 @@ Mentality is available in 3v3, 5v5 and 11v11. Only 11v11 has a formation selecto
 | 3-4-3 | The wingers cut inside, leaving space for wide midfielders to advance. |
 | 4-3-1-2 | A playmaker feeds two strikers through the middle. The near fullback adds width. |
 
-### Player ratings
+</details>
 
-| Attribute | Gameplay effect |
-| --- | --- |
-| Dribble | Shorter touches, faster skill recovery and better odds of evading a poke |
-| TEC | Wider green and gold release windows |
-| Shot strength | Higher launch speed in both shooting modes |
-| Finesse | More bend on shots and passes. Higher ratings bring a curled shot’s first landing or goal-line crossing closer to your horizontal aim. Lift, timing and strength still matter. |
-| Speed | Running and sprinting pace without the ball |
-| Speed with ball | Independent dribbling pace, including sprints in possession. |
-| Stamina | More time sprinting and faster recovery |
-| Defense | Tackle reach, CPU challenge frequency and success, lower risk of a late foul |
-| Passing | Delivery range, speed and accuracy |
-| Pass accuracy | Smaller error radius and longer leads |
-| Off-ball movement | Attacking runs and pursuit of open space |
-| Pass receiving | First touch radius and control of high passes |
-| Positioning | Marking, anticipation and recovery to shape |
-| Acceleration | Speed of response to a direction change |
-| Vision | Lane selection, lead distance and precision |
-| Interception | Reading challenges and blocking loose balls |
-| Goalkeeping | Reaction, dive speed and catching radius |
+<details>
+<summary><strong>Multiplayer setup, troubleshooting and match settings</strong></summary>
 
-## Default controls
+### Match length and graphics
 
-| Input | Action |
-| --- | --- |
-| WASD | Move relative to the camera. W follows the horizontal direction of your view. |
-| Mouse / wheel | Look and aim / zoom. Move the mouse up for more lift. |
-| Left mouse | Hold to charge. Release in green for accuracy or in the gold center for extra speed along the same path. Late shots scatter. |
-| Right mouse | Tap for ground. Hold to lock a receiver, move the mouse to lead and release to pass. Auto loft after 0.30 s. |
-| Wheel during pass lock | Down forces a ground pass. Up forces a lob. |
-| X | Toggle curve and power for both shooting and passing. |
-| Q / E | Toggle left / right curl for shots, passes and lobs. Repeat to clear. |
-| Shift | Sprint. |
-| Space | Tap for the standing, moving or sprinting skill. On defense, poke or sprint to slide. In goal, dive. |
-| Hold Space | Fourth skill, a drag back by default. |
-| Double Space | Combo skill, a rainbow flick by default. |
-| F | Switch to the marked outfielder, including while locked. Cycle eligible takers during free kicks and penalties. |
-| 1–9, 0 | Pick an outfielder from the taker panel before charging. Zero picks slot ten. |
-| G | Switch between your keeper and the outfield in 11v11. |
-| L | Toggle player lock. Right mouse calls for a pass from a teammate. |
-| T | Cycle Balanced, Attacking and Defending in 3v3, 5v5 and 11v11. |
-| C | Recenter the camera. |
-| H / R | Toggle hints / reset training. |
-| Escape | Pause and release the cursor. |
+- **Play match → Match length** offers 1 through 10 minutes, then 12, 15, 20, 25, 30, 45, 60 and 90 minutes. The default is three minutes. All sizes including 1v1 use the clock. A shot already in flight can finish at the whistle. Training stays untimed.
+- In **Multiplayer**, Blue sets the starting length. Both players can change it during lineup selection. Changing it cancels any previous Ready confirmation. Red confirms the displayed length with **Ready** and Blue starts with **Kick off**.
+- **Controls → Graphics** defaults to **Auto**. Sustained slow frames reduce rendering resolution and distant detail. Select **Performance** to start in that mode, especially on laptops and in 11v11. **High detail** keeps full player detail. Each device can choose independently.
+- Guest movement is smoothed between updates. When the network backs up, the game skips stale position updates and keeps input events. Network delay can still cause late reactions.
 
-Open **Controls** to remap actions or change sensitivity. If a browser reserves a key combination, tap the mode key separately or remap it.
+### Direct play and same-computer testing
+
+- **Same Wi-Fi · direct** uses WebRTC with no outside matchmaking service.
+- **Internet direct** gathers possible routes through Google STUN. Some routers still need a relay. You can expand **Optional TURN relay for this device** and enter your own secure TURN URL, temporary username and password before creating or joining. A typical URL looks like `turns:relay.example.com:443?transport=tcp`. The game keeps credentials out of invitation codes and saved preferences. Direct play may reveal IP addresses to peers and the selected network services.
+- **Two windows** is for testing in two visible windows of the same browser profile at the same game address. The keyboard and mouse follow the focused window.
+
+For these three options, Blue selects **Create invite → Copy code** and sends the code privately. Red enters it in **Multiplayer** and selects **Join with code**. Red sends the reply code back to Blue, who pastes it and selects **Connect**. Use the full codes within ten minutes. Open **tests/webrtc.html** for a local diagnostic if needed. A successful local check cannot guarantee a route between different networks.
+
+### Classic internet relay for different networks
+
+Use this when a direct invitation fails across routers. This option uses a temporary Cloudflare Quick Tunnel. Only the host runs the helper. No port forwarding is needed.
+
+1. **Host setup, once.** Install [Python 3.10 or later](https://www.python.org/downloads/) and [cloudflared](https://developers.cloudflare.com/tunnel/downloads/). On Windows use `winget install --id Cloudflare.cloudflared --exact` for cloudflared. On macOS use `brew install cloudflared` if you have Homebrew. Reopen the terminal after installation.
+2. **Host, each match.** Double-click **Host-Internet.cmd** in the extracted folder on Windows. On macOS or Linux, open that folder in a terminal and run `python3 -I relay/host.py`. Keep the terminal open. A private line beginning with **HOST18** should appear. Never send anyone this line or a screenshot of the terminal.
+3. Open **Play-Strikeflow.html → Multiplayer → Internet relay**. Pick team size and time, paste the entire **HOST18** line into **Private host key** and select **Create invite**. Send only the game's **NET18** invitation privately to your friend. Anyone holding it may attempt to take the guest seat. Pair within 10 minutes of starting the helper.
+4. **Guest.** Paste the full **NET18** invitation into **Multiplayer → Invite code** and click **Join with code**. The game selects the relay automatically. There's no reply code on this route.
+5. Compare the security code as described below. Leave the helper running until the match ends. Press Ctrl+C to close it. A disconnect closes the room. Start a fresh helper for each match. Sessions are capped at three hours after pairing.
+
+**What gets shared.** The helper binds to a random loopback port and publishes a temporary WebSocket endpoint for this match. It serves no game files or directories. Cloudflare handles the tunnel and can see network metadata and connection tickets. The game encrypts the roster and gameplay messages before sending them. The invitation carries the encryption secret, so keep it private. Quick Tunnels are intended for testing and may be unavailable or interrupted. Use direct play or your own TURN service if needed.
+
+**Troubleshooting.** If the helper cannot start, check `cloudflared --version` and your Python version. Existing cloudflared configuration can interfere with Quick Tunnels. See [Cloudflare's Quick Tunnel notes](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). If pairing fails, use the standalone game on both devices, check that the host window stayed open and create a fresh room. Keep your firewall enabled.
+
+### Verify and play
+
+1. Compare all three groups of the security code by voice or another trusted channel. If any differ, both players should close the room. When they match, Blue checks the confirmation box and selects **Approve & share roster**.
+2. Approval shares all saved local players including names, numbers, appearances, stats, moves and traits. Avoid personal information. The guest game holds them in memory and has no write access to the host's file. A recipient can still keep a copy.
+3. In Classic, each team chooses from the host's roster. Each player can appear once per team. Empty Classic slots get teammates with all ratings at 50. In Draft, each side selects 11 unique starters from its own picks. In 11v11 each side chooses a formation. In 3v3, 5v5 and 11v11 each side can also set its own mentality and change it during play with **T**. Both teams use the AI difficulty shown in the lobby.
+4. Confirm the match length and AI difficulty. Red clicks **Ready** and Blue clicks **Kick off**. Red can choose **Edit lineup** before kickoff and then confirm again. The green stripe on the scoreboard marks your side. Move with WASD. Click the pitch for mouse capture if needed. Escape pauses both sides. Each player who paused must resume. Returning to the menu ends the room.
+
+The host runs physics, scoring and timing. This game is designed for trusted friends. It has no independent referee or ranked anti-cheat service.
+
+</details>
 
 ## Edit the game
 
-Open the extracted folder in VS Code. **dist** contains the readable, commented source used by the hosted game. Open **dist/index.html** directly to test your changes, then save and refresh as you work. There are no external packages, network requests for assets or required build tools to run the source.
+The editable source is in [dist/](dist/). For balance changes, start with [tuning.js](dist/tuning.js) and the [tuning manual](README-Tuning.md). After editing, rebuild the standalone game from the folder containing [build.py](build.py).
+
+| Platform | Command |
+| --- | --- |
+| Windows PowerShell | `python .\build.py` |
+| macOS or Linux | `python3 build.py` |
+
+The build replaces `Play-Strikeflow.html`. Make your changes in the source files so they survive the next build. For multiplayer, give both players the same rebuilt HTML.
+
+<details>
+<summary><strong>Source file map and first edits</strong></summary>
 
 | File | Where to start |
 | --- | --- |
@@ -513,17 +504,20 @@ Open the extracted folder in VS Code. **dist** contains the readable, commented 
 - For deeper changes, read `attributes` in **stats.js**, `playerPose` in **rig.js**, the mesh and texture code in **models.js**, and the draw routines in **render.js** and **gpu.js**.
 - The classic scripts share a scope and load in the order listed in **index.html**. Physics uses one active pitch at a time.
 
-### Rebuild or test
+</details>
 
-From the extracted project folder, run one of these commands to regenerate the standalone HTML after edits. It overwrites the previous standalone copy. Edit the files in **dist** to keep your changes.
+<details>
+<summary><strong>Rebuilding and running tests</strong></summary>
 
-- Windows with Python 3 installed — `py -3 build.py`
-- macOS or Linux with Python 3 installed — `python3 build.py`
+### Run the checks
+
+On Windows, you can also rebuild with `py -3 build.py` if you use the Python launcher.
 
 Open **tests/camera.html** to compare nine views at maximum zoom. Change the pitch, viewing direction and aim height. Select any frame to enlarge it.
 
 Run the following from the extracted folder with Node.js 22.4+ and Python 3.10+. No npm or pip install is required.
 
+- `node tests/draft.cjs` checks two-player auctions through kickoff. Run `python -B tests/draft_rules.py` for the server rules and open `tests/draft-ui.html` for a browser click test.
 - `node tests/tuning.cjs` checks edited values and tries temporary changes to movement, shooting, passing and camera behavior. The remaining regression tests assume the shipped defaults.
 - `node tests/run.cjs` checks the model meshes, joint transforms, camera rotation, keeper dives, keeper selection across drills and sizes, repeated training shots, glancing and direct frame hits, parries, first touches, appearance round-trips, whole-body offside, run timing, restarts, tackles, extra time, shootouts on both clients, the solo CPU lineup, all eight formations, independent mentalities, all 90 move assignments, Quick Slide timing, saves, goal kicks, keeper passing on both teams, roster filtering and swaps, speed independence, curve shape, traits, gameplay, timers, score synchronization, camera views, drawing work and guest motion.
 - `tests/aiTackles.js` runs with the main suite. It checks 11 roles at four Defense ratings, both kinds of tackle, cooldowns, position adjustments, one decision per contact and manual inputs on both multiplayer seats.
@@ -542,7 +536,9 @@ To check a live route, use the **Internet relay** instructions on two devices us
 
 For browsers with strict local-file storage policies, you can optionally serve the source locally using `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` or use `py -3` in place of `python3` on Windows. Open http://127.0.0.1:8000 and stop the server with Ctrl+C.
 
-### Assets
+</details>
+
+## Assets and credits
 
 The stadium artwork, logo, icon and fonts are in **dist**. The two Barlow Condensed fonts are distributed with the SIL Open Font License in **dist/barlow-license.txt**. Keep the license with the fonts. The standalone file also embeds that license.
 
