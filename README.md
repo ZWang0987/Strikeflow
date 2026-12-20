@@ -9,9 +9,19 @@
 
 # How Strikeflow started
 
-My friends and I love *Blue Lock*. We used to run our own drafts, bidding against each other to build the best team we could. Once our lineups were set, we’d give them to ChatGPT and ask it to write the match as a story. That’s how we found out who won.
+My friend Peter and I love *Blue Lock*. We used to run our own drafts, bidding against each other to build the best team we could. Once our lineups were set, we’d give them to ChatGPT and ask it to write the match as a story. That’s how we found out who won.
 
-Over winter break, I kept thinking about how much fun it would be to actually play those matches. So I spent a couple of days building **Strikeflow** with the help of **Astra 6.3**. It turned out to be a lot of fun. We still get to bid on our favorite players, but now we get to play out the ending ourselves.
+Over winter break, I kept thinking about how much fun it would be to actually play those matches. So I spent a couple of days building **Strikeflow** with the help of Astra 6.3. It turned out to be a lot of fun. We still get to bid on our favorite players, but now we get to play the game ourselves.
+
+This project is completely open source, so please feel free to use, modify, or build upon it however you would like. If you have any questions, suggestions, or feedback, feel free to reach out to me at zexuan.z.wang@gmail.com.
+
+With that being said, I want to be transparent about the development of this project. I used AI, to assist in creating this game. However, I also spent a large amount of time personally testing the game, identifying issues, balancing mechanics, and making adjustments that ultimately shaped how the game plays today.
+
+I also manually created every character in the included roster, including their individual stats, traits, and appearances. You are more than welcome to edit these characters, create your own, or completely change how the game is balanced.
+
+Again, I am not presenting this project as something I coded entirely from the ground up, as that would simply be ridiculous given the development timeframe. This was a fun personal project that allowed me to turn an idea my friends and I had into something we could actually play and enjoy together.
+
+At the end of the day, I made this game for fun, and I hope others can have just as much fun playing it, modifying it, and making it their own!
 
 ## Play your first match
 
