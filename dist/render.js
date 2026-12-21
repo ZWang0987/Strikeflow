@@ -1705,8 +1705,8 @@ class Renderer {
       this.panel(-173, 0, 346, 50, '#05122af5');
       this.panel(-173, 0, 78, 50, '#1756ff');
       this.panel(95, 0, 78, 50, '#e32648');
-      this.label('BLUE', -134, 24, 23, 'white', 'center', true);
-      this.label('RED', 134, 24, 23, 'white', 'center', true);
+      this.label(g.careerCodes?.[0] || 'BLUE', -134, 24, 23, 'white', 'center', true);
+      this.label(g.careerCodes?.[1] || 'RED', 134, 24, 23, 'white', 'center', true);
       if (g.multiplayer) {
         const x = g.me.team ? 134 : -134;
         this.panel(x - 35, 49, 70, 4, LIME);
@@ -1750,7 +1750,7 @@ class Renderer {
       } else if (a) {
         const penalty = a.kind === 'penalty', taking = a.team === g.me.team;
         const key = action => k.label(action).toUpperCase();
-        const hint = taking ? penalty ? key('shoot') + '  SHOOT'
+        const hint = g.aiTakes?.() ? 'TEAMMATE TO PLAY' : taking ? penalty ? key('shoot') + '  SHOOT'
           : a.kind === 'corner' ? key('pass') + '  SHORT  /  HOLD TO CROSS'
           : a.kind === 'throw' ? key('pass') + '  THROW  /  HOLD FOR LONG'
           : key('pass') + '  PASS' + (a.kind === 'indirect' ? ' TO A TEAMMATE' : '     ' + key('shoot') + '  SHOOT')
@@ -1833,7 +1833,12 @@ class Renderer {
       c.scale(u, u);
       this.panel(0, 0, 217, 28, '#041126ef');
       this.label(p.name.toUpperCase(), 13, 13, p.name.length > 9 ? 14 : 17, 'white', 'left', true);
-      const tag =
+      if (g.careerCodes) {
+        const line = g.liveGrade();
+        this.panel(0, -30, 217, 27, '#071631ed');
+        this.label('PRO   ' + line.rating.toFixed(1) + '     TEAM   ' + Career.grade(line.team), 13, -17, 16, LIME, 'left');
+      }
+      const tag = g.careerLock ? 'PRO' :
         g.field[p.team].length > 1
           ? k.label('lock').toUpperCase() + '  ' + (g.playerLock ? 'LOCKED' : 'AUTO')
           : '#' + p.num;
@@ -1893,9 +1898,9 @@ class Renderer {
           ];
       if (g.control && !g.powerMode) actions.push([k.label('curlL') + ' / ' + k.label('curlR'), 'Curl']);
       if (g.control && !p.keeper) actions.push([k.label('burst') + ' ×2', MOVES[chosen(p, 'double')]]);
-      if (g.manualKeeper && !g.gkDrill && (p.keeper || (!g.control && g.keep[p.team])))
+      if (!g.careerLock && g.manualKeeper && !g.gkDrill && (p.keeper || (!g.control && g.keep[p.team])))
         actions.push([k.label('keeper'), p.keeper ? 'Outfield' : 'Keeper']);
-      if (g.field[p.team].length > 1) actions.push([k.label('lock'), g.playerLock ? 'Unlock' : 'Lock']);
+      if (!g.careerLock && g.field[p.team].length > 1) actions.push([k.label('lock'), g.playerLock ? 'Unlock' : 'Lock']);
       else if (!g.control) actions.shift();
       if (g.gkDrill) actions.splice(0, actions.length, [k.label('left') + ' / ' + k.label('right'),'Move'], [k.label('burst'),'Dive']);
       actions.push([k.label('center'), 'Recenter']);
@@ -2101,7 +2106,7 @@ class Renderer {
   // Draw from far to near. Place the interface last so players cannot obscure the HUD.
   draw(g, dt) {
     this.camera(g, dt);
-    g.switchId = this.pickSwitch(g);
+    g.switchId = g.careerLock ? -1 : this.pickSwitch(g);
     this.c.save();
     this.c.lineJoin = 'round';
     // Reuse the static geometry while the player is standing still.

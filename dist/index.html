@@ -2,12 +2,12 @@
 <html lang="en">
   <!-- STRIKEFLOW   /   Page structure
      Edit visible labels here. Keep ids, data attributes, input values and script order aligned
-     with the JavaScript. For gameplay use tuning.js. For colors and spacing use the four CSS
+     with the JavaScript. For gameplay use tuning.js. For colors and spacing use the CSS
      files. -->
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Strikeflow • Anime Soccer · v35</title>
+    <title>Strikeflow • Anime Soccer · v38</title>
     <meta name="theme-color" content="#030b1c" />
     <link rel="icon" href="icon.svg" />
     <link rel="preload" href="arena.png" as="image" />
@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="players.css" />
     <link rel="stylesheet" href="lobby.css" />
     <link rel="stylesheet" href="squad.css" />
+    <link rel="stylesheet" href="career.css" />
   </head>
   <body>
     <svg class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -71,6 +72,9 @@
                 ><svg><use href="#play" /></svg>Play match</span
               ><i></i>
             </button>
+            <button data-action="career" class="choice">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 6 5 6m11-6h4q0 6-5 6M12 15v6m-5 0h10"/></svg>My Career</span>
+            </button>
             <button data-action="duel" class="choice">
               <span
                 ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -117,6 +121,7 @@
          lobby.js populates the room dynamically. Edit lobby.css for the card and connection
          layout. -->
       <section id="overlay" hidden>
+        <div class="modal" id="career" hidden></div>
         <div class="modal" id="duel" hidden>
           <header>
             <div>
@@ -350,6 +355,9 @@
                 ><svg><use href="#play" /></svg>Resume</span
               ><i></i>
             </button>
+            <button class="choice" data-action="simEnd" hidden>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5l9 7-9 7zM12 5l9 7-9 7z"/></svg>Simulate to end</span>
+            </button>
             <button class="choice" data-action="controls">
               <span
                 ><svg><use href="#keys" /></svg>Controls</span
@@ -362,7 +370,7 @@
             </button>
             <button class="choice" data-action="menu">
               <span
-                ><svg><use href="#home" /></svg>Main menu</span
+                ><svg><use href="#home" /></svg><b id="stopExit">Main menu</b></span
               >
             </button>
           </nav>
@@ -521,6 +529,8 @@
     <script src="peer-draft.js"></script>
     <script src="draft.js"></script>
     <script src="lobby.js"></script>
+    <script src="career.js"></script>
+    <script src="career-ui.js"></script>
     <script src="main.js"></script>
   </body>
 </html>

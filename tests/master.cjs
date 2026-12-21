@@ -10,7 +10,9 @@ for (const file of ['tuning','stats', 'master'])
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../dist', file + '.js'), 'utf8'), env);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'strikeflow-'));
 const target = path.join(tmp, 'roster.json');
-fs.copyFileSync(path.join(__dirname, '../Master-Roster.json'), target);
+// Validate the real master, then isolate the empty-file test from its players.
+const shipped=env.masterData(fs.readFileSync(path.join(__dirname,'../Master-Roster.json'),'utf8'));
+fs.writeFileSync(target, JSON.stringify({...shipped,active:0,players:[]}));
 const read = () => fs.readFileSync(target, 'utf8');
 let fail = false;
 const handle = {

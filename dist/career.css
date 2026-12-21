@@ -1,0 +1,726 @@
+/* MY CAREER   /   Standalone, scrollable dashboard, shared game typeface */
+#career {
+  --muted: #a2badc;
+  --line: #355073;
+  --ice: #80eaff;
+  width: min(96vw, 1100px);
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: clamp(14px, 2vw, 28px);
+  scrollbar-color: #4a719d #061127;
+  background: radial-gradient(ellipse at 85% 0%, #123e76, transparent 50%), #071329;
+  font:
+    14px/1.35 Arial,
+    sans-serif;
+  color: white;
+}
+#career h2,
+#career h3,
+#career h4,
+#career p {
+  margin: 0;
+  padding: 0;
+}
+#career h2,
+#career h3,
+#career h4 {
+  font:
+    italic 700 38px/1.04 Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+#career h3 {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+#career h4 {
+  font-size: clamp(26px, 3vw, 42px);
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+#career p {
+  font:
+    14px/1.48 Arial,
+    sans-serif;
+  color: #c1d1eb;
+  margin: 10px 0;
+}
+#career small,
+#career label {
+  font:
+    700 15px/1.2 Barlow,
+    sans-serif;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  color: #afc9f3;
+}
+#career label {
+  display: block;
+  min-width: 0;
+}
+#career input:not([hidden]),
+#career select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  min-width: 0;
+  border: 1px solid #486791;
+  font:
+    600 14px Arial,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  user-select: text;
+  margin: 6px 0 2px;
+  background: #06142c;
+  color: white;
+  padding: 7px 10px;
+  border-radius: 4px;
+}
+#career button {
+  font:
+    700 17px/1.12 Barlow,
+    sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: #152e51;
+  border: 1px solid #405c80;
+  color: #f4fbff;
+  border-radius: 4px;
+  min-height: 36px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+#career .cf-primary,
+#career .cf-on {
+  background: var(--lime);
+  color: #071629;
+  border-color: transparent;
+}
+#career .cf-primary {
+  font:
+    italic 700 20px Barlow,
+    sans-serif;
+  padding: 10px 18px;
+}
+#career .cf-danger {
+  color: #ffacac;
+}
+#career .cf-link {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ice);
+  padding: 3px 0;
+  text-align: left;
+  min-height: 28px;
+}
+#career button:hover:not(:disabled),
+#career button:focus-visible {
+  color: #03172a;
+  background: #80eaff;
+  border-color: #80eaff;
+}
+#career button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#career .cf-top,
+#career .cf-row,
+#career .cf-tabs,
+#career .cf-id,
+#career .cf-play {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#career .cf-top {
+  margin-bottom: 15px;
+}
+#career .cf-mark {
+  font:
+    italic 700 29px/1 Barlow,
+    sans-serif;
+  color: var(--lime);
+  padding-right: 13px;
+  border-right: 1px solid #607697;
+}
+#career .cf-tabs {
+  gap: 5px;
+  justify-content: flex-start;
+  margin-bottom: 16px;
+}
+#career .cf-tabs button {
+  flex: 1 1 auto;
+  padding: 10px 12px;
+}
+#career .cf-row + .cf-row {
+  margin-top: 7px;
+}
+#career .cf-card,
+#career .cf-lead {
+  min-width: 0;
+  background: linear-gradient(120deg, #13294a, #0b1c35);
+  border: 1px solid #304d73;
+  margin-bottom: 14px;
+  padding: clamp(14px, 1.6vw, 22px);
+  border-radius: 8px;
+}
+#career .cf-feature,
+#career .cf-lead {
+  background:
+    linear-gradient(
+      124deg,
+      transparent 60%,
+      #6bcaff13 60% 64%,
+      transparent 64% 67%,
+      #78baff0d 67% 80%,
+      transparent 80%
+    ),
+    linear-gradient(123deg, #154fbd, #092657 72%);
+  border-color: #3464aa;
+}
+#career .cf-feature small,
+#career .cf-lead small {
+  color: var(--lime);
+}
+#career .cf-duo,
+#career .cf-three,
+#career .cf-two,
+#career .cf-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 14px;
+}
+#career .cf-duo > div,
+#career .cf-two > div {
+  min-width: 0;
+}
+#career .cf-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 0;
+}
+#career .cf-three,
+#career .cf-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#career .cf-three .cf-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#career .cf-three button {
+  margin-top: auto;
+  width: 100%;
+}
+#career .cf-shield {
+  width: 67px;
+  height: 74px;
+  display: grid;
+  place-items: center;
+  margin: 8px auto 10px;
+  clip-path: polygon(50% 0, 98% 13%, 93% 68%, 75% 87%, 50% 100%, 25% 87%, 7% 68%, 2% 13%);
+  background:
+    linear-gradient(120deg, transparent 0 44%, #ffffff45 44% 50%, #050d2269 50% 56%, transparent 56%),
+    linear-gradient(var(--crest), #061633);
+  font:
+    italic 700 24px Barlow,
+    sans-serif;
+  color: white;
+  text-shadow: 0 2px 4px #06132a;
+}
+#career .cf-empty {
+  --crest: #567293;
+  font-size: 36px;
+}
+#career .cf-versus {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  margin: 12px 0 20px;
+  align-items: center;
+  text-align: center;
+  font:
+    italic 700 23px/1 Barlow,
+    sans-serif;
+  text-transform: uppercase;
+}
+#career .cf-versus em {
+  font-size: 32px;
+  color: var(--ice);
+}
+#career .cf-play {
+  margin-top: 15px;
+  flex-wrap: nowrap;
+}
+#career .cf-play button {
+  height: 48px;
+  flex: 1;
+}
+#career .cf-play .cf-primary {
+  flex: 2;
+}
+#career .cf-id {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 18px;
+}
+#career #cf-face {
+  background: linear-gradient(150deg, #2d82fa, #142967);
+  border-radius: 8px;
+}
+#career canvas {
+  position: static;
+  display: block;
+  width: 92px;
+  height: 98px;
+  max-width: none;
+  transform: none;
+}
+#career .cf-meter {
+  margin: 14px 0;
+}
+#career .cf-meter strong {
+  font:
+    700 16px Barlow,
+    sans-serif;
+}
+#career .cf-meter i {
+  display: block;
+  background: #040e21;
+  height: 6px;
+  margin-top: 6px;
+}
+#career .cf-meter b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #33b6ff, #97eeff);
+}
+#career .cf-band {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #010b1c55;
+  padding: 12px;
+  margin: 12px 0;
+}
+#career .cf-cell {
+  flex: 1 0 auto;
+}
+#career .cf-cell b {
+  display: block;
+  font:
+    italic 700 25px Barlow,
+    sans-serif;
+  color: white;
+}
+#career .cf-cell small {
+  font-size: 13px;
+  letter-spacing: 0.045em;
+}
+#career hr {
+  border: 0;
+  border-top: 1px solid #335277;
+  margin: 12px 0;
+}
+#career .cf-growth .cf-row {
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 5px 0;
+}
+#career .cf-growth .cf-row button:first-child {
+  flex: 1;
+}
+#career .cf-growth .cf-row b {
+  min-width: 32px;
+  font:
+    700 20px Barlow,
+    sans-serif;
+  text-align: center;
+}
+#career .cf-scroll {
+  overflow: auto;
+  margin-top: 12px;
+}
+#career table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#career td,
+#career th {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid #294364;
+}
+#career th {
+  font:
+    700 15px Barlow,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  color: var(--muted);
+}
+#career tbody tr:nth-child(odd) {
+  background: #07172d66;
+}
+#career .cf-you td {
+  color: var(--lime);
+  background: #a4ed0016;
+}
+#career .cf-message,
+#career .cf-error {
+  padding: 12px;
+  background: #12496a;
+  margin-bottom: 14px;
+}
+#career .cf-error {
+  background: #8c3342;
+}
+@media (max-width: 860px) {
+  #career .cf-duo,
+  #career .cf-two {
+    display: block;
+  }
+  #career .cf-top small {
+    display: none;
+  }
+}
+@media (max-width: 630px) {
+  #career .cf-three {
+    display: block;
+  }
+  #career .cf-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  #career .cf-tabs button {
+    font-size: 15px;
+    padding: 6px;
+  }
+  #career h2 {
+    font-size: 28px;
+  }
+  #career .cf-top .cf-mark {
+    display: none;
+  }
+}
+
+#career .cf-formline {
+  display: flex;
+  align-items: center;
+  font:
+    700 15px Barlow,
+    sans-serif;
+  color: #bfd5f7;
+  text-transform: uppercase;
+  margin: 9px 0;
+}
+#career .cf-formline b {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 3px;
+  margin-left: 5px;
+  color: #09192c;
+}
+#career .cf-W {
+  background: #bbfc67;
+}
+#career .cf-D {
+  background: #c0d6ec;
+}
+#career .cf-L {
+  background: #ff8493;
+}
+@supports not (gap: 1em) {
+  #career button {
+    margin: 1px;
+  }
+}
+
+/* Main destinations and secondary navigation. Keep the current action in
+   reach when browsing a long player list or editing accessories. */
+#career {
+  --gutter: clamp(14px, 2vw, 28px);
+  scroll-padding-top: 145px;
+}
+#career .cf-navigation {
+  position: sticky;
+  top: calc(-1 * var(--gutter));
+  z-index: 4;
+  margin: calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) 14px;
+  padding: 18px var(--gutter) 13px;
+  background: linear-gradient(115deg, #08182e, #103260);
+  border-bottom: 1px solid #375986;
+}
+#career .cf-navigation .cf-tabs {
+  margin-bottom: 0;
+}
+#career .cf-navigation .cf-top {
+  margin-bottom: 13px;
+}
+#career .cf-tabs button {
+  font-size: 18px;
+}
+#career .cf-subnav,
+#career .cf-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#career .cf-subnav {
+  margin-top: 10px;
+}
+#career .cf-subnav button:not(.cf-primary) {
+  background: none;
+  border: none;
+  color: #aec9e9;
+  padding: 8px 12px;
+}
+#career .cf-subnav .cf-primary {
+  margin-left: auto;
+  font-size: 17px;
+  padding: 6px 14px;
+}
+#career .cf-subnav .cf-current:not(.cf-primary),
+#career .cf-subnav button:not(.cf-primary):hover {
+  background: #26446a;
+  color: #fff;
+  box-shadow: inset 0 -2px 0 var(--ice);
+}
+#career .cf-form {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+#career .cf-form select {
+  font-size: 13px;
+  padding: 6px;
+}
+#career .cf-lookup {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 14px;
+}
+#career .cf-studio {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.82fr) minmax(0, 1.38fr);
+  gap: 18px;
+  align-items: start;
+}
+#career .cf-portrait {
+  background:
+    radial-gradient(ellipse at 45% 47%, #246cce6e, transparent 65%),
+    linear-gradient(
+      124deg,
+      #1c58a2 0 12%,
+      transparent 12% 16%,
+      #a6deff16 16% 20%,
+      transparent 20% 72%,
+      #a6deff08 72% 76%,
+      transparent 76%
+    ),
+    linear-gradient(140deg, #14479b, #0a1d39 85%);
+  border: 1px solid #3f6eaa;
+  border-radius: 8px;
+  text-align: center;
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+}
+#career .cf-portrait-head {
+  padding: 19px 12px 0;
+}
+#career .cf-portrait h4 {
+  margin: 6px 0 3px;
+}
+#career .cf-portrait small {
+  color: var(--lime);
+}
+#career #cf-model {
+  width: 100%;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+  max-height: 49vh;
+  object-fit: contain;
+  margin: 0 auto;
+}
+#career #cf-model:active {
+  cursor: grabbing;
+}
+#career .cf-tools {
+  justify-content: center;
+  background: #05162ed6;
+  padding: 12px 6px;
+}
+#career .cf-tools button {
+  padding: 7px 9px;
+  font-size: 15px;
+  margin: 1px;
+}
+#career .cf-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 12px 0;
+}
+#career .cf-custom h3 {
+  margin: 19px 0 6px;
+}
+#career .cf-custom .cf-row h3 {
+  margin: 9px 0;
+}
+#career .cf-custom p {
+  color: #c9def5;
+}
+#career .cf-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#career .cf-select {
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  padding: 9px 5px;
+  background: #0d203d;
+}
+#career .cf-select span {
+  display: block;
+  font: 12px/1.4 Arial;
+  text-transform: none;
+  color: #a8c2e5;
+}
+#career .cf-select:hover span {
+  color: inherit;
+}
+#career .cf-select.selected {
+  background: #1c4355;
+  color: var(--lime);
+  border-color: var(--lime);
+}
+#career .cf-select.selected span {
+  color: #fff;
+}
+#career .cf-colours {
+  margin: 13px 0;
+}
+#career .cf-colours div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+#career button.cf-swatch {
+  width: 29px;
+  min-height: 29px;
+  padding: 0;
+  margin: 3px 7px 3px 1px;
+  background: var(--paint);
+  border: 1px solid #95acd5;
+  border-radius: 50%;
+}
+#career .cf-swatch[aria-pressed='true'] {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+#career button.cf-swatch:hover:not(:disabled) {
+  background: var(--paint);
+  transform: scale(1.1);
+}
+#career .cf-skill {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 0;
+  border-bottom: 1px solid #304969;
+  color: #a9c5e4;
+}
+#career .cf-skill strong {
+  font:
+    700 20px Barlow,
+    sans-serif;
+  color: white;
+}
+#career .cf-skill select {
+  margin: 0;
+}
+#career .cf-message {
+  border-left: 3px solid #65daf9;
+}
+#career .cf-navigation + div.cf-duo > .cf-card {
+  margin-bottom: 0;
+}
+#career .cf-id {
+  gap: 14px;
+}
+#career .cf-id > #cf-face {
+  margin-right: 6px;
+}
+#career .cf-lead small {
+  color: var(--lime);
+}
+#career .cf-top button {
+  margin-left: 6px;
+}
+@media (max-width: 930px) {
+  #career .cf-studio {
+    grid-template-columns: minmax(210px, 0.73fr) minmax(0, 1.27fr);
+    gap: 12px;
+  }
+  #career .cf-navigation .cf-tabs button {
+    font-size: 16px;
+  }
+  #career .cf-studio-tabs button {
+    padding: 8px;
+  }
+}
+@media (max-width: 720px) {
+  #career .cf-studio {
+    display: block;
+  }
+  #career .cf-portrait {
+    position: static;
+    margin-bottom: 10px;
+  }
+  #career #cf-model {
+    max-height: 28vh;
+  }
+  #career .cf-portrait-head {
+    padding: 9px 10px 0;
+  }
+  #career .cf-portrait-head h4 {
+    display: inline-block;
+    margin: 2px 8px;
+  }
+  #career .cf-navigation {
+    position: static;
+  }
+  #career .cf-lookup,
+  #career .cf-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  #career .cf-lookup label:first-child {
+    grid-column: 1/-1;
+  }
+  #career .cf-options {
+    grid-template-columns: 1fr 1fr;
+  }
+  #career .cf-top button {
+    font-size: 16px;
+    padding: 8px;
+  }
+}
+@media (max-height: 690px) {
+  #career .cf-navigation {
+    position: static;
+  }
+  #career .cf-portrait {
+    position: static;
+  }
+}

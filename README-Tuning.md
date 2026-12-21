@@ -1,8 +1,24 @@
-# Strikeflow v32 tuning guide
+# Strikeflow v38 tuning guide
 
 [Game and controls](README.md) · [Hosting](README-Hosting.md) · [Edit settings](dist/tuning.js)
 
 This version adds [rating scaling above 100](#rating-scaling-above-100) and keeps the position and Defense settings for [CPU tackles](#cpu-tackle-decisions). You can play immediately by opening **Play-Strikeflow.html**. For a change to one player, use **My players**. For a change that applies to every match, use **dist/tuning.js**.
+
+## My Career
+
+`CAREER_TOP_TWO_MIN_OVR` in **dist/tuning.js** sets the minimum overall that guarantees a new roster signing starts in the Championship or Crown League. The default of `86` includes 86 and above. Changing this affects new careers only.
+
+Look for `CAREER_RULES` at the bottom of **dist/tuning.js**. Each new save copies its settings, so editing these defaults leaves older careers alone.
+
+| Key | Default | What it controls |
+| --- | ---: | --- |
+| points | 10 | Attribute points for each level, from 1 to 100 |
+| traitEvery | 2 | Unlock one pick on multiples of this level interval, from 1 to 20 |
+| firstXP | 170 | XP needed for the first level up, positive integer |
+| stepXP | 12 | Added to the threshold after each level, nonnegative integer |
+| maxXP | 420 | Upper limit for one level's threshold, positive integer |
+
+Players can change the first two when creating a pro. The other three control leveling speed. See the [career manual](README-Career.md) for contract weights and the location of the simulation code.
 
 ## Player categories and Adaptability
 
@@ -13,7 +29,7 @@ Use `PLAYER_CATEGORIES` in **dist/scouting.js** to change the display order in t
 ## Make your first change
 
 1. Extract the ZIP. Open the folder containing **build.py** in VS Code. Keep the ZIP as your backup.
-2. Open **dist/tuning.js**. Press **Ctrl+F** and search for `over100Percent` under `ratings`. Change the number from `40` to `60` and save. Leave the key, colon and trailing comma intact.
+2. Open **dist/tuning.js**. Press **Ctrl+F** and search for `over100Percent` under `ratings`. Change the number from `55` to `60` and save. Leave the key, colon and trailing comma intact.
 3. In **Terminal → New Terminal**, run the following in PowerShell.
 
 ```powershell
@@ -25,9 +41,9 @@ At `60`, every ten points above 100 now have the effect of six ordinary points. 
 
 After the first build, run `python .\build.py` and refresh the tab after each change. You can also double-click **dist/index.html** and reload it to try edits immediately. Rebuild before sharing the standalone game. On macOS or Linux run `python3 build.py`. The build replaces the generated HTML, so always edit the source.
 
-**Restore defaults** by copying just **dist/tuning.js** from a fresh extraction of this v32 ZIP and rebuilding. Keep a copy of your tuned file outside **dist**. The Controls screen resets input preferences only. The build leaves roster JSON and browser saves alone. Before moving to a new path or browser, use **My players → Export** in the original game and import the backup in the new one.
+**Restore defaults** by copying just **dist/tuning.js** from a fresh extraction of this v38 ZIP and rebuilding. Keep a copy of your tuned file outside **dist**. The Controls screen resets input preferences only. The build leaves roster JSON and browser saves alone. Before moving to a new path or browser, use **My players → Export** in the original game and import the backup in the new one.
 
-**Online play** uses the host simulation. Give both players the same rebuilt HTML, refresh both copies and start a fresh room. Rosters travel through the room. Tuning files and control preferences do not. Use v32 on both computers so taker choices and used slots stay in sync. For example, keep the largest possible manual lead within 32 m per axis for online play.
+**Online play** uses the host simulation. Give both players the same rebuilt HTML, refresh both copies and start a fresh room. Rosters travel through the room. Tuning files and control preferences do not. Use v38 on both computers so taker choices and used slots stay in sync. For example, keep the largest possible manual lead within 32 m per axis for online play.
 
 ## Rating scaling above 100
 
@@ -41,7 +57,7 @@ Edit `TUNE.ratings.over100Percent` in **dist/tuning.js**. Use a plain percentage
 | 60 | Three fifths of a point | 30 |
 | 100 | One full point | 50 |
 
-At the supplied `40`, a Speed rating of 100, 150 or 200 multiplies off-ball pace by 1.20, 1.28 or 1.36. At `60`, the same players get 1.20, 1.32 or 1.44. Values above 100 give larger gains. Test those values carefully, especially for dribble recovery and curve placement.
+At the supplied `55`, a Speed rating of 100, 150 or 200 multiplies off-ball pace by 1.20, 1.31 or 1.42. At `60`, the same players get 1.20, 1.32 or 1.44. Values above 100 give larger gains. Placement caps at full correction to prevent reversed aim drift at very high Finesse. Spin can keep increasing.
 
 This setting applies to the shared `rank` formula in **dist/stats.js**. Specialized calculations such as pass precision, CPU challenge decisions, foul risk and gold timing keep their own formulas. Scores of 100 and lower are unchanged.
 
@@ -58,8 +74,8 @@ These names appear above the large `TUNE` block. If you previously edited **stat
 | `PERFECT_SHOT_WINDOW_MS` | 60 | Gold width at 50 TEC. Zero turns gold off. |
 | `PERFECT_SHOT_BONUS_PERCENT` | 15 | Gold time acceleration in percent. Zero disables the gold bonus and marker. |
 | `PERFECT_SHOT_TEC_MS_PER_50` | 20 | Additional gold width for each 50 TEC above 50. Zero gives a fixed width. |
-| `AI_SHOT_RANGE` | 23 | Open-shot search radius in metres for team play at 50 Strength and Balanced. |
-| `AI_DUEL_SHOT_RANGE` | 10 | Open-shot search radius for the smaller 1v1 goal. |
+| `AI_SHOT_RANGE` | 30 | Open-shot search radius in metres for team play at 50 Strength and Balanced. |
+| `AI_DUEL_SHOT_RANGE` | 15 | Open-shot search radius for the smaller 1v1 goal. |
 | `BASE_RUN` / `BASE_SPRINT` | 4.92 / 7.94 | Baseline human running and sprinting pace in metres per second. |
 | `TRACK_KEEPERS` | false | Set to `true` to allow assisted passing to keepers and targeting them with Switch in 11v11. Manual keeper control is independent. |
 | `CARRY_RATIO` | 0.95 | Fraction of pace retained when carrying at equal speed ratings. |
@@ -74,7 +90,7 @@ These names appear above the large `TUNE` block. If you previously edited **stat
 | --- | --- | --- |
 | Speed up gold shots only | Change `PERFECT_SHOT_BONUS_PERCENT` to `20` | Gold plays the same free flight 20% faster than green. A defender can still intercept at a different moment. |
 | Increase the benefit of shot strength | In `ratings`, try `shotStrength` at `0.33` | Strength above 50 gives more speed. The 50 baseline stays fixed. |
-| Make strikers attempt longer shots | Set `AI_SHOT_RANGE` to `26` | CPU strikers look another 3 m out. Angle, pressure and open lanes still matter. |
+| Make strikers attempt longer shots | Set `AI_SHOT_RANGE` to `33` | CPU strikers look another 3 m out. Angle, pressure and open lanes still matter. |
 | Weaken only Elite keepers | In the Elite row of `LEVELS`, change `save` from `0.20` to `0.22` | Elite keepers need 20 ms longer to react before rating effects. Outfield AI is unaffected. |
 | Let players sprint longer | Lower `normalDrain`, `ballDrain` and `marathonDrain` | The three values are independent costs. Keep `exhausted` below `recovered`. |
 | Change dribble cost | Set `dribbleCost` to `0.08` and `efficientCost` to `0.04` | A move costs 8% of a bar or 4% with Effortless Dribbler. A hold or double tap still pays once. |
@@ -219,7 +235,7 @@ Search for `curve: {` in the settings file.
 | Key | Default | What it changes |
 | --- | ---: | --- |
 | `baseSpin` | 0.28 | Base shot bend |
-| `finesseSpin` | 0.55 | Contribution from the bend attribute |
+| `finesseSpin` | 0.75 | Contribution from the bend attribute |
 | `minSpin` | 0.59 | Spin factor at a tap |
 | `chargeSpin` | 0.48 | Additional spin at full charge |
 | `softenAbove` | 32 | Reduce spin above this speed (m/s) |
@@ -235,7 +251,7 @@ Search for `ratings: {` in the settings file.
 
 | Key | Default | What it changes |
 | --- | ---: | --- |
-| `over100Percent` | 40 | Gain per point above 100 as a percentage of a standard point. |
+| `over100Percent` | 55 | Gain per point above 100 as a percentage of a standard point. |
 | `speed` | 0.20 | Off-ball pace gain per rank |
 | `carry` | 0.20 | On-ball pace gain per rank |
 | `acceleration` | 0.40 | Acceleration gain per rank |

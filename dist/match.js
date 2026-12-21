@@ -2422,6 +2422,7 @@ class Match {
           (dr.type === 'push' && t > 0.065 && t < 0.245 && Math.abs(cross) > 0.36);
         if (dodge) {
           dr.beaten = true;
+          this.careerEvent?.('dribbles',o);
           dr.sign = Math.sign((o.x - p.x) * dr.z - (o.z - p.z) * dr.x) || dr.sign;
           o.evade = 0.19;
           o.inv = Math.max(o.inv, TUNE.tackles.evadeProtection);
@@ -2473,6 +2474,7 @@ class Match {
       if (!o && this.illegalTouch(p)) return;
       this.firstTouch = null;
       m.hit = true;
+      if (o) this.careerEvent?.('tackles',p,o);
       this.audio('tackle');
       this.burstFX(b, p.team ? RED : BLUE, 11);
       if (!slide && dist(p, b) < TUNE.tackles.winDistance) {
@@ -3564,6 +3566,7 @@ class Match {
           marker.press = 0;
           marker.cool = Math.max(marker.cool, 0.83);
           f.beat = true;
+          this.careerEvent?.('dribbles',f.player);
           this.notice('Over the top', LIME, 0.8);
           this.audio('dash');
         }
@@ -3622,6 +3625,7 @@ class Match {
             this.last = p;
             this.side = p.team;
             this.shot = this.firstTouch = this.ballRead = null;
+            if (f?.kind === 'shot') this.careerEvent?.('saves',p);
             this.ruleNotice('Parried', LIME);
             this.burstFX(b, 'white', 8);
             this.audio('tackle');
@@ -3661,6 +3665,7 @@ class Match {
           this.side = p.team;
           b.lock = TUNE.receiving.lockout;
           this.shot = null;
+          if (f?.kind === 'shot') this.careerEvent?.('blocks',p);
           this.notice('Blocked');
           this.audio('tackle');
           return;

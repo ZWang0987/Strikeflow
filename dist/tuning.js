@@ -216,9 +216,8 @@ const TUNE = {
     // reached.
     finesse: 0.405,             // Bend gain per rank
     // ── Interaction to check ──
-    // With effective Finesse 200 and over100Percent 75, rank is 2.5. Placement is then 3.5 / 2.8
-    // = 1.25. Multiplying by 0.97 gives 1.2125, so the residual in curlLaunch can change sides.
-    // Compare 50, 100 and 200 before changing shot spin to correct aim.
+    // Placement caps at 1. With over100Percent 55, 200 Finesse reaches
+    // 3.1 / 2.8 before that cap. Spin continues to grow above full placement.
     placementDivisor: 2.8,      // Higher values reduce placement correction
     runs: 0.35,                 // Off-ball movement gain per rank
     receive: 0.32,              // First touch gain per rank
@@ -1322,4 +1321,18 @@ const defaults = {
   guide: 'KeyH',
   center: 'KeyC',
   pause: 'Escape',
+};
+
+// ── MY CAREER  /  Progression defaults for new save files ──
+// Imported players at or above this OVR start in the Championship or Crown League.
+// Used once when placing a new roster. Does not affect promotions or transfers.
+const CAREER_TOP_TWO_MIN_OVR = 86;
+
+// Stored per career. Existing players retain their agreed progression rate.
+const CAREER_RULES = {
+  points: 10,          // Attribute points for EACH level gained (1–100).
+  traitEvery: 2,       // Trait at levels 2, 4, 6... (1–20).
+  firstXP: 170,        // XP from level 1 to 2.
+  stepXP: 12,          // Extra XP needed per successive level.
+  maxXP: 420,          // Cap on one level's XP cost.
 };

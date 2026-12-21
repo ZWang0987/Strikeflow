@@ -4,24 +4,14 @@
 
 <p align="center">
   <strong>A Blue Lock–inspired 3D soccer game you can play in your browser.</strong><br>
-  <a href="#play-your-first-match">Quick start</a> · <a href="#draft-with-a-friend">Draft</a> · <a href="#controls">Controls</a> · <a href="#manuals">Manuals</a> · <a href="#edit-the-game">Development</a>
+  <a href="#play-your-first-match">Quick start</a> · <a href="#my-career">My Career</a> · <a href="#draft-with-a-friend">Draft</a> · <a href="#controls">Controls</a> · <a href="#manuals">Manuals</a> · <a href="#edit-the-game">Development</a>
 </p>
 
 # How Strikeflow started
 
-My friend Peter and I love *Blue Lock*. We used to run our own drafts, bidding against each other to build the best team we could. Once our lineups were set, we’d give them to ChatGPT and ask it to write the match as a story. That’s how we found out who won.
+My friends and I love *Blue Lock*. We used to run our own drafts, bidding against each other to build the best team we could. Once our lineups were set, we’d give them to ChatGPT and ask it to write the match as a story. That’s how we found out who won.
 
-Over winter break, I kept thinking about how much fun it would be to actually play those matches. So I spent a couple of days building **Strikeflow** with the help of Astra 6.3. It turned out to be a lot of fun. We still get to bid on our favorite players, but now we get to play the game ourselves.
-
-This project is completely open source, so please feel free to use, modify, or build upon it however you would like. If you have any questions, suggestions, or feedback, feel free to reach out to me at zexuan.z.wang@gmail.com.
-
-With that being said, I want to be transparent about the development of this project. I used AI, to assist in creating this game. However, I also spent a large amount of time personally testing the game, identifying issues, balancing mechanics, and making adjustments that ultimately shaped how the game plays today.
-
-I also manually created every character in the included roster, including their individual stats, traits, and appearances. You are more than welcome to edit these characters, create your own, or completely change how the game is balanced.
-
-Again, I am not presenting this project as something I coded entirely from the ground up, as that would simply be ridiculous given the development timeframe. This was a fun personal project that allowed me to turn an idea my friends and I had into something we could actually play and enjoy together.
-
-At the end of the day, I made this game for fun, and I hope others can have just as much fun playing it, modifying it, and making it their own!
+Over winter break, I kept thinking about how much fun it would be to actually play those matches. So I spent a couple of days building **Strikeflow** with the help of **Astra 6.3**. It turned out to be a lot of fun. We still get to bid on our favorite players, but now we get to play out the ending ourselves.
 
 ## Play your first match
 
@@ -32,6 +22,19 @@ At the end of the day, I made this game for fun, and I hope others can have just
 **Want to try the shooting first?** Open **Training → Free play**, choose **1v1** and pick a goalkeeper. Aim with the mouse, hold the left button and release in the green zone. Hit the gold center for a faster shot along the same path. Press **R** to try again.
 
 **Want the included players?** Go to **My players → Import** and select [Master-Roster.json](Master-Roster.json) from the extracted folder. It contains 57 players. Saves live in your browser, so use **My players → Export** before switching computers or replacing your game folder.
+
+## My Career
+
+Choose **My Career → Create player** for a single-player 11v11 career. Start at 18 in the County League. Earn promotion with your team or attract a better offer from one of 32 clubs. Each season brings new academy players, transfers, a cup draw and a new contract decision.
+
+- **Club & roster** uses your local players when creating the league. To use a file instead, choose **Load roster JSON** and select a master roster or player export. The league distributes players by overall. Every roster player at **86 OVR or above** starts in the Championship or Crown League in new careers. Look up their teams in **League → Find players**.
+- **Matchday** lets you pick your position and play or simulate a fixture. During a career or solo CPU game, press **Esc → Simulate to end** to keep the current score and simulate the remaining minutes.
+- **Edit my pro** on Matchday changes your primary and secondary positions, appearance, accessories and five dribble bindings. Save changes to use them in the next fixture.
+- **My pro → Attributes & traits** awards 10 attribute points each level and one trait pick every two levels by default. Change either value when creating a player.
+- **Contracts** shows how your match ratings, teammate grades, position stats, trust and minutes shape your offers.
+- **Saves** exports a career backup. Each browser has three local slots. Back up your existing roster in your old build before changing folders.
+
+[Read the My Career manual](README-Career.md) for controls, progression, promotion, contract targets, save transfers and tuning.
 
 ## Draft with a friend
 
@@ -88,7 +91,7 @@ Open **Controls** to change bindings, mouse sensitivity or graphics quality. Exp
 
 ## Manuals
 
-[Draft and bidding](README-Draft.md) · [Hosting and terminal commands](README-Hosting.md) · [Gameplay and AI tuning](README-Tuning.md)
+[My Career](README-Career.md) · [Draft and bidding](README-Draft.md) · [Hosting and terminal commands](README-Hosting.md) · [Gameplay and AI tuning](README-Tuning.md)
 
 Choose a topic to expand it.
 
@@ -183,7 +186,7 @@ The shaded circle shows the possible error around the requested point in metres.
 
 Higher Defense makes a CPU player more willing to challenge and more likely to get a clean touch. A slide from directly behind a shielding runner is blocked. Watch for the defender to run around your shoulder instead. If a teammate has already committed, the next CPU player gives them space. Tight touches protect the ball, while a heavy touch or a long sprint gives the defender an opening.
 
-**Adjust the balance** in [README-Tuning.md](README-Tuning.md#cpu-tackle-decisions). The settings apply to the host simulation. Use v35 on both computers.
+**Adjust the balance** in [README-Tuning.md](README-Tuning.md#cpu-tackle-decisions). The settings apply to the host simulation. Use v38 on both computers.
 
 </details>
 
@@ -398,7 +401,7 @@ Open **Play match** and click any starting position to edit the whole team in on
 - **Move or swap.** Drag a starter onto another position, or select a starter, press **Move / Swap** and choose the destination. Two occupied spots trade players. **Undo** reverses a pick, swap, formation change or **Best fit**.
 - **Try a formation in 11v11.** Changing formation inside the editor keeps your goalkeeper and rearranges the same outfield players by role, side and position fit. The highlighted player follows the move. **Best fit** can instead choose a new team from the roster.
 - **Save once in solo play.** **Apply lineup** saves all changes to the final formation, replacing any lineup already saved for that formation. Other formations keep their saved teams. **Cancel** or Escape discards the draft. To load a different saved lineup, use the formation menu on the match setup screen. In 1v1, selecting a player still takes one click.
-- **Play online.** Both players should use v35. Red confirms with **Ready** and can choose **Edit lineup** before kickoff. After a change Red must confirm again. Blue can keep editing until **Kick off**. Online picks stay in the room and leave solo saves untouched.
+- **Play online.** Both players should use v38. Red confirms with **Ready** and can choose **Edit lineup** before kickoff. After a change Red must confirm again. Blue can keep editing until **Kick off**. Online picks stay in the room and leave solo saves untouched.
 
 ### Tactics
 
@@ -484,6 +487,8 @@ The build replaces `Play-Strikeflow.html`. Make your changes in the source files
 
 | File | Where to start |
 | --- | --- |
+| dist/career.js | Career world, team generation, calendar, match events, XP, contracts and annual intake. |
+| dist/career-ui.js and dist/career.css | Save slots, match reports, growth, club, tables, agent and awards. |
 | [dist/tuning.js](dist/tuning.js) | Shared editable numbers, presets and input defaults. Loaded first. |
 | dist/stats.js | Rating limits, scaling, traits, positions, moves, legacy upgrades and squad assignment. |
 | dist/scouting.js | Shared category order, stat and trait explanations, position-adjusted viewer and information buttons. |
@@ -527,6 +532,7 @@ Open **tests/camera.html** to compare nine views at maximum zoom. Change the pit
 
 Run the following from the extracted folder with Node.js 22.4+ and Python 3.10+. No npm or pip install is required.
 
+- `node tests/career.cjs` checks profile editing, roster placement, mid-match simulation, all positions, XP, transfers and a full 21-season career.
 - `node tests/draft.cjs` checks two-player auctions through kickoff. Run `python -B tests/draft_rules.py` for the server rules and open `tests/draft-ui.html` for a browser click test.
 - `node tests/tuning.cjs` checks edited values and tries temporary changes to movement, shooting, passing and camera behavior. The remaining regression tests assume the shipped defaults.
 - `node tests/run.cjs` checks the model meshes, joint transforms, camera rotation, keeper dives, keeper selection across drills and sizes, repeated training shots, glancing and direct frame hits, parries, first touches, appearance round-trips, whole-body offside, run timing, restarts, tackles, extra time, shootouts on both clients, the solo CPU lineup, all eight formations, independent mentalities, all 90 move assignments, Quick Slide timing, saves, goal kicks, keeper passing on both teams, roster filtering and swaps, speed independence, curve shape, traits, gameplay, timers, score synchronization, camera views, drawing work and guest motion.
@@ -538,7 +544,7 @@ Run the following from the extracted folder with Node.js 22.4+ and Python 3.10+.
 - The suite includes `tests/passing.js` for landing points, ability scaling, shared runs, keeper balance and foul checks. `tests/multiplayer.cjs` drives both lobby clients with a simulated transport and compares the guest preview with the host release.
 - `node tests/shooting.cjs` compares green and gold flight paths through roll-out and checks TEC scaling, timing, custom settings, moving shots, CPU penalties, deflections and pass speeds. It tests settings in memory without editing your files.
 - `node tests/mouse.cjs` checks mouse capture, pause and release.
-- `node tests/master.cjs` checks file writes and conflict handling with a temporary file and a simulated browser handle. Use a clean copy of the empty master template for this test.
+- `node tests/master.cjs` checks file writes and conflict handling with a temporary file and a simulated browser handle. It validates the supplied roster and creates an empty temporary file for its write tests.
 - `node tests/lineup-editor.cjs` exercises the editor controls with a simulated browser DOM. It checks draft saves, cancellation, reloading, CPU selections, moves and swaps, changing formations, both multiplayer seats and kickoff in every size.
 - `node tests/relay.cjs` uses two local WebSocket clients and the actual Python relay without opening a public tunnel. It runs both lineup editors through changes, Ready, reopening, kickoff and the first frame over an encrypted loopback connection. It also checks a 99-player transfer, input, 11v11 frames, guest throws and penalty dives, authentication failures, tampering and disconnects. Set the PYTHON environment variable to your Python executable if needed.
 

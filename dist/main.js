@@ -520,6 +520,7 @@ function selectScene(mode) {
   $('#lockStatus').textContent = '';
   syncMouse();
   duel.change(mode);
+  $('#career').hidden = mode !== 'career';
   $('#duel').hidden = mode !== 'duel';
   index = -1;
   listening = '';
@@ -528,6 +529,7 @@ function selectScene(mode) {
   const active = mode === 'game',
     home =
       mode === 'home' ||
+      mode === 'career' ||
       mode === 'players' ||
       mode === 'duel' ||
       mode === 'setup' ||
@@ -552,7 +554,9 @@ function selectScene(mode) {
     const end = mode === 'end',
       a = game.score[game.me.team],
       b = game.score[1 - game.me.team];
-    $('[data-action=restart]').hidden = game.multiplayer;
+    $('[data-action=restart]').hidden = game.multiplayer || !!game.careerCodes;
+    $('[data-action=simEnd]').hidden = end || game.practice || !!game.multiplayer || !!duel.guest || !!duel.local;
+    $('#stopExit').textContent = game.careerCodes ? 'Leave fixture' : 'Main menu';
     $('#modeText').textContent = end
       ? game.pens ? 'Penalty shootout' : game.phase === 'et2' ? 'After extra time' : 'Full time'
       : game.multiplayer
@@ -566,7 +570,9 @@ function selectScene(mode) {
     $('#result').textContent = game.practice
       ? (game.gkDrill || game.drill === 'defend' ? b + ' conceded' : a + (a === 1 ? ' goal' : ' goals')) +
         '  ·  ' + game.trainingSaves + ' saved  ·  ' + game.trainingShots + ' shots'
-      : 'Blue   ' + game.score[0] + '   –   ' + game.score[1] + '   Red' +
+      : (game.careerCodes?.[0] || 'Blue') + '   ' + game.score[0] + '   –   ' + game.score[1] + '   ' +
+        (game.careerCodes?.[1] || 'Red') +
+        (end ? (game.simEnd ? '   ·   Simulated from ' + game.simEnd.at + '′' : '') : '   ·   ' + Math.floor(Career.minute(game)) + '′') +
         (game.pens ? '   ·   Pens ' + game.pens.goals.join(' – ') : '');
     $('[data-action=resume]').hidden = end;
     $('#restartLabel').textContent = end ? 'Play again' : 'Restart';
@@ -581,6 +587,9 @@ function act(k) {
   unlock();
   sound('select');
   switch (k) {
+    case 'career':
+      MyCareer.open();
+      break;
     case 'duel':
       selectScene('duel');
       duel.open();
@@ -619,6 +628,15 @@ function act(k) {
       captureMouse();
       break;
     }
+    case 'simEnd': {
+      if (scene !== 'paused' || !game || game.done || game.practice || game.multiplayer || duel.local || duel.guest) break;
+      const when = game.pens ? 'the shootout' : 'the remaining minutes';
+      if (!confirm('Simulate ' + when + ' from the current score? ' +
+          (game.careerCodes ? 'This result will be saved. Simulated minutes earn 65% XP.' : 'This will finish the match.'))) break;
+      if (game.careerCodes) MyCareer.simulateEnd(game);
+      else if (Career.simulateEnd(game)) selectScene('end');
+      break;
+    }
     case 'resume':
       selectScene('game');
       if (!duel.local) captureMouse();
@@ -627,6 +645,7 @@ function act(k) {
       if (scene === 'game') selectScene('paused');
       break;
     case 'menu':
+      if (game?.careerCodes && scene === 'paused') { MyCareer.abort(); break; }
       duel.close();
       if (scene === 'players' && fromSetup) {
         fromSetup = false;
@@ -797,8 +816,8 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   // Let inputs receive letters, arrows, spaces and repeated keystrokes.
-  if (scene === 'players' || scene === 'duel') {
-    if (e.code === 'Escape') act('menu');
+  if (scene === 'players' || scene === 'duel' || scene === 'career') {
+    if (e.code === 'Escape' && !(scene === 'career' && MyCareer.escape())) act('menu');
     return;
   }
   if (e.repeat) return;
@@ -927,7 +946,10 @@ function frame(now) {
     if (!game) return requestAnimationFrame(frame);
     if (!duel.blocked) renderer.monitor(dt);
     renderer.draw(game, dt);
-    if (game.done) selectScene('end');
+    if (game.done) {
+      if (game.careerCodes) MyCareer.finish(game);
+      else selectScene('end');
+    }
   }
   prev = now;
   requestAnimationFrame(frame);

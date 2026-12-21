@@ -234,7 +234,9 @@ function attributes(r = buildRatings(), traits = []) {
     late: TUNE.shooting.greenEnd + timing + SHOT_WINDOW_BONUS_MS / 1000,
     power: 1 + rank('strength') * (r.strength > 50 ? TUNE.ratings.shotStrength : TUNE.ratings.weakShot),
     bend: 1 + rank('finesse') * TUNE.ratings.finesse,
-    placement: (rank('finesse') + 1) / TUNE.ratings.placementDivisor,
+    // Elite careers can reach 200. Cap aim compensation at full placement
+    // so raising over100Percent never sends the finish to the opposite side.
+    placement: Math.min(1, (rank('finesse') + 1) / TUNE.ratings.placementDivisor),
     compass: has('compass'),
     scatter: has('sniper') ? TUNE.traits.sniperError : 1,
     runs: 1 + rank('offBall') * TUNE.ratings.runs + (has('space') ? TUNE.traits.spaceRuns : 0),

@@ -28,10 +28,12 @@ function runAttack(g,p,dir) {
 let count=0;
 for (const size of [1,3,5,11]) for (const team of size===1?[1]:[0,1])
   for (const level of [0,1,2]) for (const x of [-4,0,4]) {
-    const {g,p,dir}=situation(size,level,size===1?15:29,team,x);
+    // Start beyond the configured limit, allowing for the lateral offset.
+    const range=size===1?AI_DUEL_SHOT_RANGE:AI_SHOT_RANGE;
+    const {g,p,dir}=situation(size,level,range+6,team,x);
     const [kind,depth]=runAttack(g,p,dir);
     assert.equal(kind,'shot');
-    assert.ok(depth>(size===1?8:20) && depth<=(size===1?10:23));
+    assert.ok(Math.hypot(depth,p.x)>range-2 && Math.hypot(depth,p.x)<=range,JSON.stringify({size,level,x,depth,px:p.x,range}));
     assert.ok(g.ball.vz*dir>0);
     count++;
   }
@@ -43,11 +45,11 @@ function decision(depth,{plan='balanced',strength=50,x=0,hold=1,blocks=[],team=1
   return {shot:g.shot?.kind==='shot',vx:g.ball.vx};
 }
 assert.ok(decision(21).shot);
-assert.ok(!decision(28).shot);
-assert.ok(!decision(19,{x:16}).shot);
-assert.ok(!decision(22,{plan:'defending'}).shot);
-assert.ok(decision(25,{plan:'attacking'}).shot);
-assert.ok(!decision(25).shot && decision(25,{strength:200}).shot);
+assert.ok(!decision(AI_SHOT_RANGE+5).shot);
+assert.ok(!decision(AI_SHOT_RANGE-3,{x:16}).shot);
+assert.ok(!decision(AI_SHOT_RANGE-1,{plan:'defending'}).shot);
+assert.ok(decision(AI_SHOT_RANGE+2,{plan:'attacking'}).shot);
+assert.ok(!decision(AI_SHOT_RANGE+2).shot && decision(AI_SHOT_RANGE+2,{strength:200}).shot);
 assert.ok(decision(15,{hold:.45}).shot && !decision(15,{hold:.3}).shot);
 for(const team of [0,1]) {
   // Two defenders close both routes. When one shifts, the AI takes the

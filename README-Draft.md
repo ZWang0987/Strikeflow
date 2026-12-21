@@ -1,6 +1,6 @@
 # Draft for two players
 
-Use the same **v35** build on both devices. Draft is an 11v11 auction for two players. Every multiplayer connection supports it. Blue hosts and shares a roster. Red joins and calls the coin toss.
+Use the same **v38** build on both devices. Draft is an 11v11 auction for two players. Every multiplayer connection supports it. Blue hosts and shares a roster. Red joins and calls the coin toss.
 
 ## Your first round
 
