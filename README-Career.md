@@ -1,4 +1,4 @@
-# Strikeflow v43 · My Career
+# Strikeflow v44 · My Career
 
 [Main manual](README.md) · [Balance settings](README-Tuning.md) · [Career engine](dist/career.js)
 

@@ -1,4 +1,4 @@
-# Strikeflow v43 tuning guide
+# Strikeflow v44 tuning guide
 
 [Game and controls](README.md) · [Hosting](README-Hosting.md) · [Edit settings](dist/tuning.js)
 
@@ -41,9 +41,9 @@ At `60`, every ten points above 100 now have the effect of six ordinary points. 
 
 After the first build, run `python .\build.py` and refresh the tab after each change. You can also double-click **dist/index.html** and reload it to try edits immediately. Rebuild before sharing the standalone game. On macOS or Linux run `python3 build.py`. The build replaces the generated HTML, so always edit the source.
 
-**Restore defaults** by copying just **dist/tuning.js** from a fresh extraction of this v43 ZIP and rebuilding. Keep a copy of your tuned file outside **dist**. The Controls screen resets input preferences only. The build leaves roster JSON and browser saves alone. Before moving to a new path or browser, use **My players → Export** in the original game and import the backup in the new one.
+**Restore defaults** by copying just **dist/tuning.js** from a fresh extraction of this v44 ZIP and rebuilding. Keep a copy of your tuned file outside **dist**. The Controls screen resets input preferences only. The build leaves roster JSON and browser saves alone. Before moving to a new path or browser, use **My players → Export** in the original game and import the backup in the new one.
 
-**Online play** uses the host simulation. Give both players the same rebuilt HTML, refresh both copies and start a fresh room. Rosters travel through the room. Tuning files and control preferences do not. Use v43 on both computers so taker choices and used slots stay in sync. For example, keep the largest possible manual lead within 32 m per axis for online play.
+**Online play** uses the host simulation. Give both players the same rebuilt HTML, refresh both copies and start a fresh room. Rosters travel through the room. Tuning files and control preferences do not. Use v44 on both computers so taker choices and used slots stay in sync. For example, keep the largest possible manual lead within 32 m per axis for online play.
 
 ## Rating scaling above 100
 
@@ -859,7 +859,7 @@ A 100 Interception, 50 Pass receiving player rises 0.70 m. To keep the same peak
 
 The AI makes one decision per team per ball flight when a header is within reach. Each probability controls the attempt. Contact and success still depend on the jump and ball trajectory. Set `aiFinish` to `0` for defensive headers only. Lower `aiIntercept` to leave more room for lofted passes in midfield. AI keepers use their catch and dive logic. The AI settings do not restrict human jumps or foot traps.
 
-After a change, rebuild the standalone file and use that same copy on both computers. Press F to jump. Use Space for dribbling, R for tackling or diving, Shift + R for a running slide, Q and E to toggle curl, Tab to switch players or cycle takers, and B to reset practice. In `defaults`, the separate `dribble` and `tackle` actions each accept a unique key or mouse button.
+After a change, rebuild the standalone file and use that same copy on both computers. Press F to jump. Use Space for dribbling, R for tackling or diving, Shift + R for a running slide, Q and E to toggle curl, Tab to switch players or cycle takers, and B to reset practice. In `defaults`, `dribble` and `tackle` can use separate keys or the same physical key or mouse button. Assign both to Space, for example, to dribble while in possession and tackle or slide on defense. The existing sprint and slide cooldown rules still apply. All other physical bindings must remain unique. Saved controls take priority until reset.
 
 ### Restarts and penalties
 

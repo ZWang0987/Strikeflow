@@ -163,15 +163,15 @@ function client(storage={},host=false) {
     remap('curlR','Mouse3');
     remap('swap','KeyF');
     assert.equal(lookup('Tab'),'jump');
-    assert.equal(lookup('Space'),'tackle');
-    assert.equal(lookup('KeyR'),'dribble');
+    assert.deepEqual(boundActions('Space'),[]);
+    assert.deepEqual(boundActions('KeyR'),['dribble','tackle']);
     assert.equal(lookup('Mouse3'),'curlR');
   `);
   client(prefs).run(`
     assert.equal(lookup('KeyF'),'swap');
     assert.equal(lookup('Tab'),'jump');
-    assert.equal(lookup('Space'),'tackle');
-    assert.equal(lookup('KeyR'),'dribble');
+    assert.deepEqual(boundActions('Space'),[]);
+    assert.deepEqual(boundActions('KeyR'),['dribble','tackle']);
     assert.equal(lookup('Mouse3'),'curlR');
     act('controls');$('#reset').click();
     assert.deepEqual(bindings,defaults);
@@ -205,7 +205,112 @@ function client(storage={},host=false) {
     if (prior.burst==='KeyV') c.run("assert.equal(lookup('KeyV'),'dribble');assert.equal(lookup('KeyZ'),'swap');assert.equal(lookup('KeyJ'),'curlR')");
     if (prior.guide==='Tab') c.run("assert.equal(lookup('Tab'),'guide')");
   }
-  console.log('Control upgrades, independent rebinding, reload and reset passed.');
+  console.log('Control upgrades, shared and independent rebinding, reload and reset passed.');
+}
+// Shared bindings may be assigned in either order, split again, and use mouse
+// buttons. Conflicting unrelated actions still swap without losing a shortcut.
+{
+  const prefs = {};
+  const c = client(prefs);
+  c.run(`
+    act('controls');
+    const remap=(key,code)=>{
+      $('#bindings').children[Object.keys(defaults).indexOf(key)].children[0].click();
+      bind(code);
+    };
+    const legal=()=>{
+      for(const k in bindings) {
+        assert.equal(typeof bindings[k],'string');
+        assert.ok(canBind(k,bindings[k]));
+      }
+    };
+    remap('tackle','Space');
+    assert.equal(bindings.dribble,'Space');assert.equal(bindings.tackle,'Space');
+    assert.ok($('#bindings').children[Object.keys(defaults).indexOf('tackle')].children[0].textContent.includes('Shared'));
+    legal();
+    // Splitting a shared pair onto an occupied key preserves the other member.
+    remap('dribble','KeyF');
+    assert.equal(bindings.tackle,'Space');assert.equal(bindings.dribble,'KeyF');
+    assert.notEqual(bindings.jump,'Space');legal();
+    remap('tackle','KeyF');
+    remap('shoot','KeyF'); // The shared pair moves together to the old shoot button.
+    assert.deepEqual(boundActions('Mouse0'),['dribble','tackle']);
+    assert.equal(bindings.shoot,'KeyF');legal();
+    remap('dribble','Mouse4');remap('tackle','Mouse4');
+    legal();assert.deepEqual(boundActions('Mouse4'),['dribble','tackle']);
+  `);
+  const reloaded=client(prefs);
+  reloaded.run(`
+    assert.deepEqual(boundActions('Mouse4'),['dribble','tackle']);
+    act('controls');$('#reset').click();assert.deepEqual(bindings,defaults);
+  `);
+  for(const code of ['Space','KeyR','Mouse4','ControlLeft']) {
+    const c=client({'strikeflow-v1':JSON.stringify({aerialKeys:true,bindings:{dribble:code,tackle:code}})});
+    c.run(`
+      const key = ${JSON.stringify(code)};
+      assert.deepEqual(boundActions(key),['dribble','tackle']);
+      // The real Match action implementation and browser dispatch share input.
+      function fresh(practice=false,drill='free',n=11) {
+        input.held.clear();
+        game=new Match(practice,input,renderer,sound,n,1,drill);
+        scene='game';renderer.start(game);game.wait=false;
+      }
+      const tap=(key,at)=>{press(key,at);release(key,at+20)};
+      fresh();
+      const p=game.me;
+      press(key,1000);
+      assert.equal(p.move.type,chosen(p,'stand'));
+      assert.ok(input.held.has('dribble')&&!input.held.has('tackle'));
+      release(key,1020);
+      assert.equal(game.tapMove.held,false);
+      tap(key,1100);
+      assert.equal(p.move.type,chosen(p,'double'));
+      assert.equal(input.held.size,0);
+      fresh();press(key,2000);
+      game.time+=TUNE.skills.holdTime+.01;game.updateSkills(.01);
+      assert.equal(game.me.move.type,chosen(game.me,'hold'));release(key,2500);
+      // Losing possession during the key hold must release dribble, never
+      // convert that same physical press into a defensive move.
+      fresh();press(key,3000);
+      game.owner=game.field[1][0];
+      press(key,3010); // extra mouse/key down
+      assert.deepEqual([...input.held],['dribble']);
+      release(key,3030);
+      assert.equal(input.held.size,0);
+      assert.equal(game.tapMove.held,false);
+      game.setup(1);tap(key,3100);
+      assert.equal(game.me.move.type,'poke');
+      // Acquiring possession while holding tackle cannot start a dribble.
+      game.setup(1);press(key,4000);
+      game.owner=game.me;press(key,4020);
+      assert.deepEqual([...input.held],['tackle']);
+      release(key,4030);assert.equal(input.held.size,0);
+      assert.equal(game.me.move.type,'poke');
+      game.setup(1);
+      press(bindings.up,5000);press(bindings.sprint,5001);
+      tap(key,5010);assert.equal(game.me.move.type,'slide');
+      assert.ok(game.me.slideRest>0);
+      release(bindings.up,5020);release(bindings.sprint,5020);
+      game.me.cool=0;game.me.move=null;
+      press(bindings.up,5100);press(bindings.sprint,5101);
+      tap(key,5110);assert.equal(game.me.move,null); // Existing slide cooldown
+      release(bindings.up,5120);release(bindings.sprint,5120);
+      game.setup(0);press(bindings.up,5200);press(bindings.sprint,5201);
+      tap(key,5210);assert.equal(game.me.move.type,chosen(game.me,'sprint'));
+      release(bindings.up,5220);release(bindings.sprint,5220);
+      game.setup(0);game.playerLock=true;game.owner=game.field[0][1];tap(key,6000);
+      assert.equal(game.me.move,null); // Teammate possession
+      game.owner=null;tap(key,6100);assert.equal(game.me.move.type,'poke');
+      fresh(false,'free',11);game.setup(1);game.me=game.keep[0];tap(key,7000);
+      assert.ok(game.me.dive>0);
+      fresh(true,'keeper',1);tap(key,7100);
+      assert.ok(game.me.dive>0);
+      fresh(true,'free',1);tap(key,7200);
+      assert.equal(game.me.move.type,chosen(game.me,'stand'));
+      assert.equal(input.held.size,0);
+    `);
+  }
+  console.log('Shared key dispatch passed across keyboard, mouse, training, keeper, hold/double tap, turnovers, sprint, slide rest and conflicts.');
 }
 const pool = Array.from({length:36},(_,i)=>({name:'Test'+(i+1),num:i+1,skin:1,hair:0,boots:1,
   main:['ST','LW','CM','CB','GK','LB','RB'][i%7],subs:['CDM'],traits:i%3?[]:['adaptability'],
@@ -268,7 +373,8 @@ if(require.main===module)offline();
 // Supply an encrypted transport in relay.cjs. The default runs the same
 // handlers in two isolated contexts without requiring the Python host.
 async function onlineEditing(players=pool,transfer=async (_blueToRed,packet)=>packet) {
-  const blue=client({},true), red=client();
+  const prefs=code=>({'strikeflow-v1':JSON.stringify({aerialKeys:true,bindings:{dribble:code,tackle:code}})});
+  const blue=client(prefs('Space'),true), red=client(prefs('Mouse4'));
   const send=async(from,to,packet=from.take())=>to.accept(await transfer(from===blue,packet));
   blue.run('online('+JSON.stringify(players)+')');
   red.run('online([])');
@@ -337,6 +443,37 @@ async function onlineEditing(players=pool,transfer=async (_blueToRed,packet)=>pa
   async function refresh(){
     await send(blue,red,JSON.parse(blue.run('JSON.stringify(snapshot(game,'+(++seq)+'))')));
   }
+  // The host and guest can independently map the pair to different keys.
+  // Assert the actual network intent, then the host's authoritative move.
+  blue.run("game.setup(0);press('Space',1100);assert.equal(game.me.move.type,chosen(game.me,'stand'));release('Space',1120);game.setup(1);press('Space',1130);assert.equal(game.me.move.type,'poke');release('Space',1140);game.setup(1)");
+  await refresh();
+  red.run("assert.deepEqual(boundActions('Mouse4'),['dribble','tackle']);press('Mouse4',1200)");
+  let edge=red.take();
+  assert.equal(edge.key,'dribble');assert.equal(edge.down,true);
+  await send(red,blue,edge);
+  blue.run("assert.equal(game.red.me.move.type,chosen(game.red.me,'stand'));game.owner=game.me");
+  await refresh();
+  red.run("release('Mouse4',1220);assert.equal(input.held.size,0)");
+  edge=red.take();assert.equal(edge.key,'dribble');assert.equal(edge.down,false);
+  await send(red,blue,edge);
+  blue.run("assert.equal(game.red.tapMove.held,false);assert.equal(game.red.keys.held.size,0);game.setup(0)");
+  await refresh();
+  red.run("press('Mouse4',1300);release('Mouse4',1320)");
+  edge=red.take();assert.equal(edge.key,'tackle');assert.equal(edge.down,true);
+  await send(red,blue,edge);await send(red,blue);
+  blue.run("assert.equal(game.red.me.move.type,'poke');game.setup(0)");
+  await refresh();
+  red.run("press('KeyW',1400);press('ShiftLeft',1401);press('Mouse4',1410);release('Mouse4',1430);release('ShiftLeft',1440);release('KeyW',1441)");
+  for(let i=0;i<6;i++)await send(red,blue);
+  blue.run("assert.equal(game.red.me.move.type,'slide');assert.equal(game.red.keys.held.size,0);game.setup(1)");
+  await refresh();
+  // A stale guest possession frame must not turn a dribble into a tackle.
+  blue.run("game.setup(0)");
+  red.run("press('Mouse4',1500);release('Mouse4',1520)");
+  edge=red.take();assert.equal(edge.key,'dribble');
+  await send(red,blue,edge);await send(red,blue);
+  blue.run("assert.equal(game.red.me.move,null);assert.equal(game.red.keys.held.size,0)");
+  console.log('Host and guest shared keys passed, including defensive slide, turnover release and stale possession validation.');
   blue.run("game.award('free',1,5,-L+21);game.restartPlay()");
   await refresh();
   red.run("assert.ok(game.canChooseTaker());press('Digit0',3000)");

@@ -1,4 +1,4 @@
-# Strikeflow v43 — Audio
+# Strikeflow v44 — Audio
 
 Open **Settings → Sound & graphics** from the main menu or pause menu. Adjust master, pitch effects, crowd, music and commentary independently. Settings are stored locally. The home speaker button mutes everything. Browser audio starts after a click or key press.
 

@@ -86,6 +86,25 @@ let bindings = { ...defaults },
   training = false,
   drill = 'free',
   sensitivity = 100;
+// Dribbling and defending are mutually exclusive. No other actions may share
+// a physical key. The same rule is used when loading or editing preferences.
+function mayShare(a, b) {
+  return (a === 'dribble' && b === 'tackle') || (a === 'tackle' && b === 'dribble');
+}
+function boundActions(code) {
+  return code == null ? [] : Object.keys(bindings).filter(k => bindings[k] === code);
+}
+function canBind(k, code) {
+  return typeof code === 'string' && !!code &&
+    boundActions(code).every(other => other === k || mayShare(k, other));
+}
+function spareBinding(k) {
+  // Prefer the displaced action's default, then any unused default. With
+  // shared actions there can be more free physical keys than before.
+  return !boundActions(defaults[k]).length ? defaults[k] :
+    [...Object.values(defaults), ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter => 'Key' + letter)]
+      .find(code => !boundActions(code).length);
+}
 try {
   const p = JSON.parse(localStorage.getItem('strikeflow-v1'));
   if (p) {
@@ -115,24 +134,19 @@ try {
       delete old.jump;
       delete old.dribble;
     }
-    const used = new Set();
-    // Reserve intentional bindings first, then assign every available default.
-    // Only actions whose preferred key was taken need a spare shortcut.
+    // Reserve intentional bindings first, including a shared dribble/tackle
+    // key. Resolve incompatible duplicates from old or manually edited saves.
     const actions = Object.keys(defaults);
+    bindings = Object.fromEntries(actions.map(k => [k, null]));
     for (const key of actions) {
       const code = old[key] || (key === 'pass' && old.orbit ? defaults.pass : null);
-      bindings[key] = typeof code === 'string' && !used.has(code) ? code : null;
-      if (bindings[key]) used.add(code);
+      if (typeof code === 'string' && canBind(key, code)) bindings[key] = code;
     }
     for (const key of actions) {
-      if (bindings[key] || used.has(defaults[key])) continue;
-      bindings[key] = defaults[key];
-      used.add(bindings[key]);
+      if (!bindings[key] && canBind(key, defaults[key])) bindings[key] = defaults[key];
     }
     for (const key of actions) {
-      if (bindings[key]) continue;
-      bindings[key] = Object.values(defaults).find(code => !used.has(code));
-      used.add(bindings[key]);
+      if (!bindings[key]) bindings[key] = spareBinding(key);
     }
   }
 } catch {}
@@ -415,6 +429,7 @@ function refreshSetup() {
     ' or ' +
     input.label('curlR') +
     ' to toggle curl. ' + input.label('jump') + ' jumps. Tap ' + input.label('pass') + ' off the ball to call for a pass.';
+  if (skill === tackle) $('#aimHelp').textContent += ' ' + skill + ' dribbles with the ball, tackles without it and slides while sprinting.';
   if (goalkeeping) $('#aimHelp').textContent = 'Watch the striker plant a foot. Move across goal and tap ' +
     tackle + ' to dive. Shots repeat automatically from different angles.';
   $('#brief').textContent = goalkeeping
@@ -738,8 +753,8 @@ $$('[data-action]').forEach((b) => {
   };
 });
 // ── Control editor ──
-// Keep a unique physical code for each action. Reset takes its mapping from defaults in
-// tuning.js.
+// Dribble and tackle may share a physical code. Other conflicts swap when
+// possible. Reset takes its mapping from defaults in tuning.js.
 // The paused game and the home screen share these controls and preferences.
 function settingsTab(media) {
   listening = '';
@@ -771,7 +786,9 @@ function showBinds() {
     row.textContent = titles[k];
     const b = document.createElement('button');
     b.className = 'bind' + (listening === k ? ' listening' : '');
-    b.textContent = listening === k ? 'Press key' : input.label(k);
+    const shared = boundActions(bindings[k]).length > 1;
+    b.textContent = listening === k ? 'Press key' : input.label(k) + (shared ? ' · Shared' : '');
+    b.title = shared ? 'Dribble in possession, tackle or slide on defense' : '';
     b.setAttribute('aria-label', titles[k] + ', ' + b.textContent);
     b.onclick = () => {
       listening = k;
@@ -783,14 +800,20 @@ function showBinds() {
   }
   $('#remapText').textContent = listening
     ? 'Press a key or mouse button for ' + titles[listening].toLowerCase() + '. Esc cancels.'
-    : 'Select a binding, then press a key or mouse button. Used bindings swap.';
+    : 'Dribble and tackle (including slide and dive) can share a key. Other conflicts swap or use a free key. Select a binding to change it.';
 }
 function bind(code) {
   if (!listening) return;
   if (code !== 'Escape' && code && !['MetaLeft', 'MetaRight', 'Unidentified'].includes(code)) {
-    const other = lookup(code);
-    if (other) bindings[other] = bindings[listening];
+    const previous = bindings[listening];
+    const conflicts = boundActions(code).filter(k => k !== listening && !mayShare(k, listening));
+    for (const k of conflicts) bindings[k] = null;
     bindings[listening] = code;
+    for (const k of conflicts) {
+      // If the previous key is still shared with the other skill, it cannot
+      // accept an exclusive action. Keep that skill and use a spare instead.
+      bindings[k] = canBind(k, previous) ? previous : spareBinding(k);
+    }
     save();
     sound('select');
   }
@@ -807,11 +830,18 @@ $('#reset').onclick = () => {
   sound('tap');
 };
 function lookup(code) {
-  return Object.keys(bindings).find((k) => bindings[k] === code);
+  return boundActions(code)[0];
 }
-// X toggles both kick modes unless the player remaps it.
+// Resolve one intent at key-down using this player's visible possession.
+// Multiplayer still sends the existing logical action and the host validates it.
 function actionFor(code) {
-  return lookup(code);
+  const actions = boundActions(code);
+  if (actions.length === 2 && actions.includes('dribble') && actions.includes('tackle'))
+    return game?.control ? 'dribble' : 'tackle';
+  return actions[0];
+}
+function heldAction(code) {
+  return boundActions(code).find(k => input.held.has(k));
 }
 let kickStart = 0;
 // ── Key and mouse actions ──
@@ -821,14 +851,14 @@ function press(code, stamp) {
   const k = actionFor(code);
   // Unbound number keys are direct shortcuts. Respect all custom bindings.
   const number = !k && /^(Digit|Numpad)[0-9]$/.test(code);
-  if ((number || k === 'swap') && !duel.blocked && game.canChooseTaker?.()) {
+  if ((number || k === 'swap') && !duel.blocked && game?.canChooseTaker?.()) {
     const slot = number ? (Number(code.at(-1))+9)%10 : -1;
     if (slot >= game.field[game.me.team].length) return;
     if (duel.guest) duel.chooseTaker(slot);
     else game.chooseTaker(slot,game.setPiece.id);
     return;
   }
-  if (!k || input.held.has(k)) return;
+  if (!k || heldAction(code)) return;
   if (k === 'pause') return act('pause');
   if (k === 'guide') {
     hints = !hints;
@@ -842,8 +872,10 @@ function press(code, stamp) {
   else game.press(k, stamp);
 }
 function release(code, stamp) {
-  const k = actionFor(code);
-  if (!k || !input.held.has(k)) return;
+  // Release the same logical action that was pressed, even if possession
+  // changed while the key was held. Never trigger the other action on release.
+  const k = heldAction(code);
+  if (!k) return;
   input.held.delete(k);
   if (scene === 'game') {
     if (duel.guest) return duel.edge(k, false, stamp);
@@ -858,8 +890,8 @@ window.addEventListener('keydown', (e) => {
     (e.ctrlKey &&
       e.code !== 'ControlLeft' &&
       e.code !== 'ControlRight' &&
-      !input.held.has(actionFor('ControlLeft')) &&
-      !input.held.has(actionFor('ControlRight')))
+      !heldAction('ControlLeft') &&
+      !heldAction('ControlRight'))
   )
     return;
   if (scene === 'game' || listening) {

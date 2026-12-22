@@ -91,6 +91,10 @@ For a match without bidding, choose **Classic**. Both modes support the same con
 
 Open **Settings → Controls** to rebind actions and adjust mouse sensitivity. **Settings → Sound & graphics** contains graphics quality, volume, music, commentary, captions and voices. Both tabs are available from the main menu and while paused.
 
+### Changes in v44
+
+**Optional shared dribble and defensive binding.** In Settings → Controls, bind **Tackle / slide / dive** to the same key or mouse button as **Dribble**. For example, select Tackle and press Space. Both rows display Shared. In possession that key uses your tap, hold or double-tap dribble skills. Without the ball it tackles an opponent or a loose ball, slides while sprinting and moving, or dives as the goalkeeper. Teammate possession does not start a tackle. A key release always finishes the action selected on press. Unrelated actions still swap when possible or move to a free key. These preferences are saved per device and work in training, Career, solo matches and both multiplayer seats. The default layout is unchanged.
+
 ### Changes in v43
 
 **Space dribbles and F jumps.** Tap, hold and double-tap Space for your equipped moves. R still tackles and Tab switches players. The v42 default pair updates automatically. If you customized either control, your layout is preserved. You can change each binding or choose **Reset controls** in **Settings → Controls**.
@@ -204,7 +208,7 @@ The shaded circle shows the possible error around the requested point in metres.
 
 Higher Defense makes a CPU player more willing to challenge and more likely to get a clean touch. A slide from directly behind a shielding runner is blocked. Watch for the defender to run around your shoulder instead. If a teammate has already committed, the next CPU player gives them space. Tight touches protect the ball, while a heavy touch or a long sprint gives the defender an opening.
 
-**Adjust the balance** in [README-Tuning.md](README-Tuning.md#cpu-tackle-decisions). The settings apply to the host simulation. Use v43 on both computers.
+**Adjust the balance** in [README-Tuning.md](README-Tuning.md#cpu-tackle-decisions). The settings apply to the host simulation. Use v44 on both computers.
 
 </details>
 
@@ -420,7 +424,7 @@ Open **Play match** and click any starting position to edit the whole team in on
 - **Move or swap.** Drag a starter onto another position, or select a starter, press **Move / Swap** and choose the destination. Two occupied spots trade players. **Undo** reverses a pick, swap, formation change or **Best fit**.
 - **Try a formation in 11v11.** Changing formation inside the editor keeps your goalkeeper and rearranges the same outfield players by role, side and position fit. The highlighted player follows the move. **Best fit** can instead choose a new team from the roster.
 - **Save once in solo play.** **Apply lineup** saves all changes to the final formation, replacing any lineup already saved for that formation. Other formations keep their saved teams. **Cancel** or Escape discards the draft. To load a different saved lineup, use the formation menu on the match setup screen. In 1v1, selecting a player still takes one click.
-- **Play online.** Both players should use v43. Red confirms with **Ready** and can choose **Edit lineup** before kickoff. After a change Red must confirm again. Blue can keep editing until **Kick off**. Online picks stay in the room and leave solo saves untouched.
+- **Play online.** Both players should use v44. Red confirms with **Ready** and can choose **Edit lineup** before kickoff. After a change Red must confirm again. Blue can keep editing until **Kick off**. Online picks stay in the room and leave solo saves untouched.
 
 ### Tactics
 
@@ -564,7 +568,7 @@ Run the following from the extracted folder with Node.js 22.4+ and Python 3.10+.
 - `node tests/shooting.cjs` compares green and gold flight paths through roll-out and checks TEC scaling, timing, custom settings, moving shots, CPU penalties, deflections and pass speeds. It tests settings in memory without editing your files.
 - `node tests/mouse.cjs` checks mouse capture, pause and release.
 - `node tests/master.cjs` checks file writes and conflict handling with a temporary file and a simulated browser handle. It validates the supplied roster and creates an empty temporary file for its write tests.
-- `node tests/lineup-editor.cjs` exercises the editor controls with a simulated browser DOM. It checks draft saves, cancellation, reloading, CPU selections, moves and swaps, changing formations, both multiplayer seats and kickoff in every size.
+- `node tests/lineup-editor.cjs` exercises the editor controls with a simulated browser DOM. It checks shared and independent bindings, hold and double taps, turnovers, slide cooldowns, host and guest inputs, draft saves, cancellation, reloading, CPU selections, moves and swaps, changing formations, both multiplayer seats and kickoff in every size.
 - `node tests/relay.cjs` uses two local WebSocket clients and the actual Python relay without opening a public tunnel. It runs both lineup editors through changes, Ready, reopening, kickoff and the first frame over an encrypted loopback connection. It also checks a 99-player transfer, input, 11v11 frames, guest throws and penalty dives, authentication failures, tampering and disconnects. Set the PYTHON environment variable to your Python executable if needed.
 
 To check a live route, use the **Internet relay** instructions on two devices using different internet connections. Verify that the codes match, the guest sees the shared players, changing the clock updates both screens, guest input moves Red on the host and a disconnect ends the room.

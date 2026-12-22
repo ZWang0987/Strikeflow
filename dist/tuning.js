@@ -1328,7 +1328,8 @@ const BLUE = '#55e8ff',
 // Default input codes for new players or after resetting controls.
 // ── M   /   Default keys ──
 // Use physical KeyboardEvent.code names or Mouse0 and Mouse2 for left and right. Keep each
-// binding unique. Saved custom controls take priority until reset. Unbound digits select
+// binding unique except dribble and tackle, which may deliberately share a key. Saved
+// custom controls take priority until reset. Unbound digits select
 // set-piece takers.
 const defaults = {
   up: 'KeyW',
