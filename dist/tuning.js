@@ -87,9 +87,9 @@ const TUNE = {
   // recovered. The last three costs apply once per action.
   // See match.js • updatePlayers, skill.
   stamina: {
-    normalDrain: 0.20,          // Sprint cost per second without possession
-    ballDrain: 0.25,            // Sprint cost per second with possession
-    marathonDrain: 0.20,        // Sprint cost per second with the ball and Ball carrier
+    normalDrain: 0.10,          // Sprint cost per second without possession
+    ballDrain: 0.15,            // Sprint cost per second with possession
+    marathonDrain: 0.12,        // Sprint cost per second with the ball and Ball carrier
     recovery: 0.10,             // Human recovery per second before regen scaling
     pressDrain: 0.12,           // AI cost per second while pressing
     aiRecovery: 0.1,            // AI recovery per second
@@ -97,11 +97,11 @@ const TUNE = {
     // Energy runs from 0 to 1. A wider gap between thresholds extends the recovery period after
     // exhaustion.
     exhausted: 0.02,            // Disable sprint below this energy fraction
-    recovered: 0.35,            // Allow sprint again above this fraction
+    recovered: 0.30,            // Allow sprint again above this fraction
     // ── One-time costs ──
     // Use 0.10 for one tenth of the bar. An upgraded double tap spends the initial cost only
     // once.
-    slideCost: 0.15,            // Cost per slide
+    slideCost: 0.20,            // Cost per slide
     dribbleCost: 0.10,          // Cost per offensive move
     efficientCost: 0.05,        // Cost with Effortless Dribbler
   },
@@ -113,7 +113,7 @@ const TUNE = {
   // See stats.js • perfectShotWindow, shotSpeedLimit, attributes. match.js • kickSpec.
   shooting: {
     normalSpeed: 31.8,          // Normal speed ceiling before multipliers (m/s)
-    powerSpeed: 38,             // Power speed ceiling before multipliers (m/s)
+    powerSpeed: 40,             // Power speed ceiling before multipliers (m/s)
     tapSpeed: 6.35,             // Uncharged shot speed (m/s)
     chargeExponent: 1.82,       // Higher values weaken partially charged shots
     // ── Timing ──
@@ -174,7 +174,7 @@ const TUNE = {
     driftLimit: 0.087,          // Maximum residual angle after aiming
     shortDrift: 0.0058,         // Residual angle per metre on short flights
     longDrift: 5.8,             // Cap on lateral drift before placement (m)
-    correction: 0.97,           // Placement correction at high finesse
+    correction: 1.0,           // Placement correction at high finesse
   },
 
   // Player attribute scaling
