@@ -1,8 +1,8 @@
-# Strikeflow v38 tuning guide
+# Strikeflow v43 tuning guide
 
 [Game and controls](README.md) · [Hosting](README-Hosting.md) · [Edit settings](dist/tuning.js)
 
-This version adds [rating scaling above 100](#rating-scaling-above-100) and keeps the position and Defense settings for [CPU tackles](#cpu-tackle-decisions). You can play immediately by opening **Play-Strikeflow.html**. For a change to one player, use **My players**. For a change that applies to every match, use **dist/tuning.js**.
+Jump height, headers and traps are in [Aerial play](#aerial-play). The free kick, ball-out and overtime clocks are in [Restarts and penalties](#restarts-and-penalties). You can play immediately by opening **Play-Strikeflow.html**. For a change to one player, use **My players**. For a change that applies to every match, use **dist/tuning.js**.
 
 ## My Career
 
@@ -37,13 +37,13 @@ python .\build.py
 Start-Process .\Play-Strikeflow.html
 ```
 
-At `60`, every ten points above 100 now have the effect of six ordinary points. The supplied setting of `40` gives four ordinary points. You can check the percentage in **My players**.
+At `60`, every ten points above 100 now have the effect of six ordinary points. The supplied setting of `55` gives 5.5 ordinary points. You can check the percentage in **My players**.
 
 After the first build, run `python .\build.py` and refresh the tab after each change. You can also double-click **dist/index.html** and reload it to try edits immediately. Rebuild before sharing the standalone game. On macOS or Linux run `python3 build.py`. The build replaces the generated HTML, so always edit the source.
 
-**Restore defaults** by copying just **dist/tuning.js** from a fresh extraction of this v38 ZIP and rebuilding. Keep a copy of your tuned file outside **dist**. The Controls screen resets input preferences only. The build leaves roster JSON and browser saves alone. Before moving to a new path or browser, use **My players → Export** in the original game and import the backup in the new one.
+**Restore defaults** by copying just **dist/tuning.js** from a fresh extraction of this v43 ZIP and rebuilding. Keep a copy of your tuned file outside **dist**. The Controls screen resets input preferences only. The build leaves roster JSON and browser saves alone. Before moving to a new path or browser, use **My players → Export** in the original game and import the backup in the new one.
 
-**Online play** uses the host simulation. Give both players the same rebuilt HTML, refresh both copies and start a fresh room. Rosters travel through the room. Tuning files and control preferences do not. Use v38 on both computers so taker choices and used slots stay in sync. For example, keep the largest possible manual lead within 32 m per axis for online play.
+**Online play** uses the host simulation. Give both players the same rebuilt HTML, refresh both copies and start a fresh room. Rosters travel through the room. Tuning files and control preferences do not. Use v43 on both computers so taker choices and used slots stay in sync. For example, keep the largest possible manual lead within 32 m per axis for online play.
 
 ## Rating scaling above 100
 
@@ -118,12 +118,12 @@ Look below the last `TUNE` section for the named tables. Keep the IDs, table key
 | `PRESETS` | Player editor templates. Use whole ratings from 0 through 200 in the order listed in `RATINGS`. Changing a preset leaves saved players intact. |
 | `SKY_COLOR`, `BLUE`, `RED`, `LIME`, `POWER`, `PERFECT_GOLD` | Sky and shared HUD colors. Keep the quotes and six-digit hex format. |
 | `MIN_ELEVATION`, `MAX_ELEVATION` | Lower and upper camera angles in radians. Keep the default `camera.elevation` within the limits. |
-| `defaults` | Browser key codes such as `KeyX`, `Space` and `Mouse2`. Saved controls take priority. Use **Controls → Reset defaults** to apply new bindings. |
+| `defaults` | Browser key codes such as `KeyX`, `Space` and `Mouse2`. Saved controls take priority. Use **Settings → Controls → Reset controls** to apply new bindings. |
 
 ## How values interact
 
 - **Units** use metres, seconds and radians unless a field specifies otherwise. One stamina bar is `1`. A scale of `1.18` means 118% of normal. The gold percent setting uses `15` for 15%.
-- **Rating gains** use a rank of −1 at 0, 0 at 50, 1 at 100 and 1.8 at 200. Above 100 each point has 40% of its usual effect by default. At 100 Strength the default power factor is 1.30. At 200 it is 1.54. Position adjustments happen first. Defense, pass precision and gold timing have their own formulas.
+- **Rating gains** use a rank of −1 at 0, 0 at 50, 1 at 100 and 2.1 at 200. Above 100 each point has 55% of its usual effect by default. At 100 Strength the default power factor is 1.30. At 200 it is 1.63. Position adjustments happen first. Defense, pass precision and gold timing have their own formulas.
 - **Shot timing** at TEC 50 is green from 620 to 860 ms with gold from 710 to 770 ms. Keep green positive and wider than gold. `goldHalfCap` of 0.4 leaves 10% of green on either side at the widest gold setting. Keep `meterSeconds` long enough to show the full band.
 - **Passing and ball physics** share gravity, drag, ground friction and spin. The solver derives half of gravity and twice the rolling drag from the same values used in flight. Keep both drag coefficients and gravity positive. Change one value at a time and check a ground pass, loft and curved shot.
 - **Movement and tactics** use separate human and CPU speed controls. `BASE_SPRINT` sets the human baseline. `LEVELS` controls CPU pace. Traits multiply or add to the underlying values and only apply to players that possess them.
@@ -169,7 +169,8 @@ The following tables list the shipped defaults. Use the links to jump to a secti
 | `keeper` | [Keeper positioning and distribution](#keeper-positioning-and-distribution) | 33 |
 | `saves` | [Diving, catching and parrying](#diving-catching-and-parrying) | 25 |
 | `rules` | [Pitch markings, contact and clock](#pitch-markings-contact-and-clock) | 24 |
-| `restarts` | [Restarts and penalties](#restarts-and-penalties) | 33 |
+| `aerial` | [Aerial play](#aerial-play) | 26 |
+| `restarts` | [Restarts and penalties](#restarts-and-penalties) | 36 |
 | `training` | [Practice and goalkeeper drills](#practice-and-goalkeeper-drills) | 17 |
 | `camera` | [Camera, aiming and zoom](#camera-aiming-and-zoom) | 30 |
 | `feedback` | [Touches, feedback and effects](#touches-feedback-and-effects) | 19 |
@@ -821,13 +822,55 @@ Search for `rules: {` in the settings file.
 | `frameImpulse` | 1.55 | Rebound normal impulse |
 | `frameSpin` | 0.48 | Spin retained after striking the frame |
 
+### Aerial play
+
+Search for `aerial: {` in **dist/tuning.js**. The game takes the higher of the two effective ratings, divides it by 200, then uses that fraction of the distance between the minimum and maximum jump heights. Position modifiers apply first. Jump height uses the full 0–200 scale independently of the over-100 bonus for other attributes.
+
+A 100 Interception, 50 Pass receiving player rises 0.70 m. To keep the same peak and shorten the jump, raise gravity. Keep it positive. To reduce the Header bonus to 10%, set `headerBoost` to `1.10`. To give Trap 10% extra reach, set `trapReach` to `1.10`. The vertical and horizontal tolerances include the ball radius.
+
+| Field | Default | Effect |
+| --- | ---: | --- |
+| `minHeight` | 0.32 | Vertical rise at 0 Interception and Receiving |
+| `maxHeight` | 1.08 | Rise at 200 in either stat. 100 reaches halfway. |
+| `gravity` | 10.5 | Higher values shorten air time at the same peak (m/s²) |
+| `recovery` | 0.36 | Delay from landing until the next jump |
+| `headHeight` | 1.72 | Head centre above feet. Cosmetic builds stay fair. |
+| `minContact` | 0.055 | Rise needed to count a touch as airborne |
+| `nodTime` | 0.22 | Follow-through animation after contact (s) |
+| `headRadius` | 0.36 | Horizontal head contact tolerance including ball |
+| `headWindow` | 0.25 | Vertical head tolerance above or below centre |
+| `footHeight` | 0.15 | Boot centre relative to the airborne player |
+| `footRadius` | 0.48 | Horizontal reach for a two-foot catch |
+| `footWindow` | 0.23 | Vertical separation allowed for a trap |
+| `trapReach` | 1.18 | Trap trait multiplier for both boot tolerances |
+| `headerBase` | 9 | Pace added by the nod (m/s) |
+| `headerCarry` | 0.42 | Fraction of incoming speed redirected |
+| `headerLimit` | 19 | Maximum speed before the Header trait (m/s) |
+| `headerBoost` | 1.25 | Header trait speed multiplier. 1 disables the bonus. |
+| `headerLift` | 0.12 | Outgoing elevation in radians |
+| `aiLead` | 0.20 | Earliest time to a predicted AI contact (s) |
+| `aiRadius` | 0.52 | Max horizontal gap between predicted player position and ball at contact (m) |
+| `aiIntercept` | 0.28 | Chance to jump for an opponent’s reachable pass outside the defending box |
+| `aiBoxClear` | 0.70 | Chance to clear an opponent’s reachable high pass inside the defending box |
+| `aiGoalBlock` | 0.95 | Chance to attempt a header when the forecast crosses inside the defending goal |
+| `aiFinish` | 0.08 | Chance for the intended receiver of a high cross to try a close-range finish |
+| `aiFinishRange` | 9 | Maximum distance from the centre of the opponent’s goal for an attacking header (m) |
+| `callTime` | 2 | Time a teammate remembers a pass request |
+
+The AI makes one decision per team per ball flight when a header is within reach. Each probability controls the attempt. Contact and success still depend on the jump and ball trajectory. Set `aiFinish` to `0` for defensive headers only. Lower `aiIntercept` to leave more room for lofted passes in midfield. AI keepers use their catch and dive logic. The AI settings do not restrict human jumps or foot traps.
+
+After a change, rebuild the standalone file and use that same copy on both computers. Press F to jump. Use Space for dribbling, R for tackling or diving, Shift + R for a running slide, Q and E to toggle curl, Tab to switch players or cycle takers, and B to reset practice. In `defaults`, the separate `dribble` and `tackle` actions each accept a unique key or mouse button.
+
 ### Restarts and penalties
 
 Search for `restarts: {` in the settings file.
 
 | Key | Default | What it changes |
 | --- | ---: | --- |
-| `pause` | 1.05 | Pause before placing a set piece |
+| `pause` | 1.05 | Whistle to placement for a foul or offside, in seconds |
+| `freeTime` | 25 | Direct and indirect free-kick deadline, including taker selection. The AI acts on expiry. |
+| `outPause` | 5 | Seconds before a throw-in, corner, goal kick or out-of-play practice reset |
+| `extraPause` | 5 | Seconds before each extra-time half |
 | `cornerInset` | 0.55 | Corner distance from each boundary (m) |
 | `wallRange` | 35 | Set up a wall within this distance of goal (m) |
 | `wallPlayers` | 3 | Maximum number of defenders in the wall |
@@ -835,8 +878,8 @@ Search for `restarts: {` in the settings file.
 | `wallDistance` | 9.2 | Wall distance from ball (m) |
 | `clearance` | 9.15 | Opponent clearance for kicks (m) |
 | `throwClearance` | 2.1 | Opponent clearance for throws (m) |
-| `playerTime` | 10 | Time to take a restart under human control |
-| `aiTime` | 1.12 | CPU restart delay |
+| `playerTime` | 10 | Time for human corners, throw-ins and penalties |
+| `aiTime` | 1.12 | CPU restart delay. An AI free kick can happen before the deadline. |
 | `penaltyWait` | 1.95 | CPU penalty delay |
 | `penaltyJitter` | 0.74 | Random extra CPU penalty delay |
 | `throwHeight` | 2.02 | Throw release height (m) |

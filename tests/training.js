@@ -33,7 +33,7 @@ for (const n of [1,3,5,11]) {
       assert.ok(g.owner?.shotLoad>0 && Math.abs(g.owner.aimSide)===1);
       const dir = g.owner.aimSide;
       input.held.add(dir===1?'right':'left');
-      g.press('burst');
+      g.press('tackle');
       assert.ok(k.dive>0);
       input.held.clear();
       step(g,790);

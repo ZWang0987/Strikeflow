@@ -82,7 +82,7 @@ for (const n of [1, 3, 5, 11])
         if (g.control && Math.random() < 0.25) {
           g.press('pass', 0);
         } else if (g.control && L - g.me.z < 17) g.press('shoot');
-        else if (dist(g.me, g.ball) < 3.1 && Math.random() < 0.55) g.press('burst');
+        else if (dist(g.me, g.ball) < 3.1 && Math.random() < 0.55) g.press(g.control ? 'dribble' : 'tackle');
       }
       if (g.passHeld >= 0.4) g.release('pass');
       if (g.charge > 0.67) g.release('shoot');

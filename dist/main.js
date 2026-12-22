@@ -31,12 +31,14 @@ const titles = {
   down: 'Move backward',
   right: 'Move right',
   shoot: 'Kick · tap or hold',
-  pass: 'Pass · tap or hold',
+  pass: 'Pass / call for ball',
   mode: 'Curve / power',
   curlL: 'Toggle left curl',
   curlR: 'Toggle right curl',
   sprint: 'Sprint',
-  burst: 'Skill / tackle / dive',
+  jump: 'Jump · header / trap',
+  dribble: 'Dribble · tap, hold or double',
+  tackle: 'Tackle / slide / dive',
   swap: 'Switch player / cycle taker',
   keeper: 'Keeper / outfield (11v11)',
   plan: 'Cycle mentality',
@@ -98,20 +100,40 @@ try {
     // Upgrade the original default once without overwriting custom shortcuts.
     if (!p.modeVersion && old.mode === 'ControlLeft' && !Object.values(old).includes('KeyX'))
       old.mode = 'KeyX';
-    const used = new Set();
-    for (const key of Object.keys(defaults)) {
-      const code = old[key] || (key === 'pass' && old.orbit ? defaults.pass : null);
-      if (typeof code === 'string' && !used.has(code)) {
-        bindings[key] = code;
-        used.add(code);
-      } else bindings[key] = null;
+    // v41 used one skill/tackle key. Migrate stock keys as a group so E,
+    // R and F can trade places. Keep a custom shared key for dribbling.
+    if (!old.dribble && !old.tackle) {
+      const previousSkill = old.jump ? 'KeyE' : 'Space';
+      if (old.burst && old.burst !== previousSkill) old.dribble = old.burst;
+      if (old.swap === 'KeyF') delete old.swap;
+      if (old.jump && old.curlR === 'KeyR') delete old.curlR;
+      if (!old.jump && old.reset === 'KeyR') delete old.reset;
+      if (old.jump === 'Space') delete old.jump;
+    } else if (!p.aerialKeys && old.jump === 'Space' && old.dribble === 'KeyF') {
+      // Upgrade the v42 stock pair together. Preserve partial custom layouts.
+      // A later deliberate swap back to the old pair survives a reload.
+      delete old.jump;
+      delete old.dribble;
     }
-    for (const key of Object.keys(defaults))
-      if (!bindings[key]) {
-        const code = [defaults[key], ...Object.values(defaults)].find((x) => !used.has(x));
-        bindings[key] = code;
-        used.add(code);
-      }
+    const used = new Set();
+    // Reserve intentional bindings first, then assign every available default.
+    // Only actions whose preferred key was taken need a spare shortcut.
+    const actions = Object.keys(defaults);
+    for (const key of actions) {
+      const code = old[key] || (key === 'pass' && old.orbit ? defaults.pass : null);
+      bindings[key] = typeof code === 'string' && !used.has(code) ? code : null;
+      if (bindings[key]) used.add(code);
+    }
+    for (const key of actions) {
+      if (bindings[key] || used.has(defaults[key])) continue;
+      bindings[key] = defaults[key];
+      used.add(bindings[key]);
+    }
+    for (const key of actions) {
+      if (bindings[key]) continue;
+      bindings[key] = Object.values(defaults).find(code => !used.has(code));
+      used.add(bindings[key]);
+    }
   }
 } catch {}
 // ── Saved preferences ──
@@ -124,6 +146,7 @@ function save() {
       JSON.stringify({
         bindings,
         modeVersion: 2,
+        aerialKeys: true,
         sound: soundOn,
         hints,
         size,
@@ -140,6 +163,8 @@ function unlock() {
   if (!soundOn) return;
   try {
     if (!audio) audio = new AudioContext();
+    StadiumAudio.init(audio);
+    StadiumAudio.update(audio, soundOn, scene, game);
     if (audio.state === 'suspended') audio.resume();
   } catch {}
 }
@@ -148,6 +173,7 @@ function unlock() {
 // noise. Use tuning.js audio for gains.
 function sound(name, delay = 0) {
   if (!soundOn || !audio) return;
+  if (StadiumAudio.effect(name) !== false) return;
   const at = audio.currentTime + delay;
   function voice(f, g, t, v, type = 'sine', offset = 0) {
     const o = audio.createOscillator(),
@@ -160,7 +186,7 @@ function sound(name, delay = 0) {
     a.gain.exponentialRampToValueAtTime(v, s + 0.007);
     a.gain.exponentialRampToValueAtTime(0.0001, s + t);
     o.connect(a);
-    a.connect(audio.destination);
+    a.connect(StadiumAudio.output || audio.destination);
     o.start(s);
     o.stop(s + t + 0.01);
   }
@@ -184,7 +210,7 @@ function sound(name, delay = 0) {
     n.buffer = b;
     n.connect(filt);
     filt.connect(a);
-    a.connect(audio.destination);
+    a.connect(StadiumAudio.output || audio.destination);
     n.start(at, 0, d);
   }
   switch (name) {
@@ -375,7 +401,8 @@ function refreshSetup() {
     (oneOnOne ? 'One opponent' : size === 1 ? 'Solo' : (size - 2) + (size === 3 ? ' teammate' : ' teammates')) +
       (keeperOn ? ' · Keeper on' : ' · Open goal') :
     size === 1 ? '1 outfielder + AI keeper per side' : size - 1 + (size === 11 ? ' outfield + 1 keeper' : ' outfield + AI keeper');
-  const skill = input.label('burst'),
+  const skill = input.label('dribble'),
+    tackle = input.label('tackle'),
     reset = input.label('reset');
   $('#aimHelp').textContent =
     input.label('up') +
@@ -387,12 +414,12 @@ function refreshSetup() {
     input.label('curlL') +
     ' or ' +
     input.label('curlR') +
-    ' to toggle curl.';
+    ' to toggle curl. ' + input.label('jump') + ' jumps. Tap ' + input.label('pass') + ' off the ball to call for a pass.';
   if (goalkeeping) $('#aimHelp').textContent = 'Watch the striker plant a foot. Move across goal and tap ' +
-    skill + ' to dive. Shots repeat automatically from different angles.';
+    tackle + ' to dive. Shots repeat automatically from different angles.';
   $('#brief').textContent = goalkeeping
     ? 'Move with ' + ['up','left','down','right'].map(key => input.label(key)).join('') + '. Tap ' +
-      skill + ' to dive. Press ' + reset + ' for another shot.'
+      tackle + ' to dive. Press ' + reset + ' for another shot.'
     : oneOnOne
     ? drill === 'attack'
       ? 'Tap ' +
@@ -401,7 +428,7 @@ function refreshSetup() {
         reset +
         ' to retry.'
       : 'Close in, then tap ' +
-        skill +
+        tackle +
         ' when the ball is exposed. Hold ' +
         input.label('sprint') +
         ' as you tackle to slide. Press ' +
@@ -578,7 +605,7 @@ function selectScene(mode) {
     $('#restartLabel').textContent = end ? 'Play again' : 'Restart';
     $('[data-action=restart]').classList.toggle('prime', end);
   }
-  if (mode === 'controls') showBinds();
+  if (mode === 'controls') settingsTab(false);
   $$('.choice.active').forEach((e) => e.classList.remove('active'));
   document.activeElement?.blur();
   prev = performance.now();
@@ -670,6 +697,8 @@ function updateIcon(b, id, label) {
   b.querySelector('use').setAttribute('href', '#' + id);
 }
 function updateSound() {
+  $('#audioEnabled').checked = soundOn;
+  $('#audioPreview').disabled = !soundOn;
   updateIcon($('#sound'), soundOn ? 'volume' : 'muted', soundOn ? 'Mute audio' : 'Enable audio');
 }
 $('#sound').onclick = () => {
@@ -678,7 +707,10 @@ $('#sound').onclick = () => {
   save();
   unlock();
   sound('select');
-  if (!soundOn) audio?.suspend();
+  if (!soundOn) { StadiumAudio.cancel(); audio?.suspend(); }
+};
+$('#audioEnabled').onchange = () => {
+  if ($('#audioEnabled').checked !== soundOn) $('#sound').onclick();
 };
 $('#fullscreen').onclick = async () => {
   try {
@@ -708,6 +740,29 @@ $$('[data-action]').forEach((b) => {
 // ── Control editor ──
 // Keep a unique physical code for each action. Reset takes its mapping from defaults in
 // tuning.js.
+// The paused game and the home screen share these controls and preferences.
+function settingsTab(media) {
+  listening = '';
+  $('#settings').scrollTop = 0;
+  $('#keysPanel').hidden = $('#reset').hidden = media;
+  $('#mediaPanel').hidden = !media;
+  for (const tab of [$('#keysTab'), $('#mediaTab')]) {
+    const active = (tab.id === 'mediaTab') === media;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+  }
+  if (!media) showBinds();
+}
+for (const tab of [$('#keysTab'), $('#mediaTab')]) {
+  tab.onclick = () => settingsTab(tab.id === 'mediaTab');
+  tab.onkeydown = e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const media = e.key === 'End' || (e.key !== 'Home' && tab.id === 'keysTab');
+    settingsTab(media);
+    $(media ? '#mediaTab' : '#keysTab').focus();
+  };
+}
 function showBinds() {
   $('#bindings').innerHTML = '';
   for (const k in defaults) {
@@ -876,6 +931,10 @@ window.addEventListener(
 window.addEventListener('mousedown', (e) => {
   skipClick = false;
   unlock();
+  if (listening && e.target.closest?.('#settingsTabs')) {
+    listening = '';
+    return;
+  }
   if (listening) {
     e.preventDefault();
     skipClick = true;
@@ -930,6 +989,7 @@ window.addEventListener('resize', () => {
 // Subdivide long frames for collisions. Read charge duration from real
 // timestamps so that a low rendering frame rate cannot change kick timing.
 function frame(now) {
+  StadiumAudio.update(audio, soundOn, scene, game);
   if (scene === 'game') {
     let dt = Math.min(0.15, Math.max(0, (now - prev) / 1000)),
       t = dt;
@@ -971,6 +1031,12 @@ for (let i = 0; i < 32; i++) {
     Math.random() * 5 +
     's';
   $('#smears').append(bit);
+}
+StadiumAudio.bind();
+for (const slider of $$('#audioSettings input[type="range"]')) {
+  const update = () => { $('#mix-' + slider.dataset.audio).textContent = slider.value + '%'; };
+  slider.addEventListener('input', update);
+  update();
 }
 updateSound();
 selectScene('home');

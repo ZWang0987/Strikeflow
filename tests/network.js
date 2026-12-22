@@ -96,11 +96,14 @@ for (const n of [1, 3, 5, 11]) {
   assert.ok(g.shot.kind === 'pass' && g.ball.vy > 0);
   sync();
   g.setup(1);
-  edge('burst', true, 2000);
-  edge('burst', false, 2020);
+  edge('tackle', true, 1950);
+  edge('tackle', false, 1960);
+  assert.equal(red.me.move,null); // Defending input cannot start a dribble.
+  edge('dribble', true, 2000);
+  edge('dribble', false, 2020);
   sync();
-  edge('burst', true, 2110);
-  edge('burst', false, 2140);
+  edge('dribble', true, 2110);
+  edge('dribble', false, 2140);
   assert.equal(red.me.move.type, 'rainbow');
   sync();
   for (let i = 0; i < 100; i++) {
@@ -108,7 +111,10 @@ for (const n of [1, 3, 5, 11]) {
     sync();
   }
   g.setup(0);
-  edge('burst', true, 5000);
+  edge('dribble', true, 4900);
+  edge('dribble', false, 4910);
+  assert.equal(red.me.move,null); // Late dribble cannot turn into a tackle.
+  edge('tackle', true, 5000);
   sync();
   assert.equal(red.me.move.type, 'poke');
   if (n > 1) {

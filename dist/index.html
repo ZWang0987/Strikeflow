@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Strikeflow • Anime Soccer · v38</title>
+    <title>Strikeflow • Anime Soccer · v43</title>
     <meta name="theme-color" content="#030b1c" />
     <link rel="icon" href="icon.svg" />
     <link rel="preload" href="arena.png" as="image" />
@@ -96,7 +96,7 @@
             </button>
             <button data-action="controls" class="choice">
               <span
-                ><svg><use href="#keys" /></svg>Controls</span
+                ><svg><use href="#keys" /></svg>Settings</span
               >
             </button>
           </nav>
@@ -116,6 +116,7 @@
           <svg><use href="#pause" /></svg>
         </button>
       </div>
+      <div id="audioCaption" hidden role="status" style="position:fixed;bottom:12%;left:50%;transform:translateX(-50%);z-index:30;max-width:75%;background:#07111de8;color:white;padding:8px 16px;border-radius:6px;text-align:center;pointer-events:none;font:600 15px system-ui"></div>
       <div id="peerWait" hidden>Match paused by opponent</div>
       <!-- Overlay and multiplayer
          lobby.js populates the room dynamically. Edit lobby.css for the card and connection
@@ -360,7 +361,7 @@
             </button>
             <button class="choice" data-action="controls">
               <span
-                ><svg><use href="#keys" /></svg>Controls</span
+                ><svg><use href="#keys" /></svg>Settings</span
               >
             </button>
             <button class="choice" data-action="restart">
@@ -380,11 +381,16 @@
            that depend on balance values. -->
         <div class="modal" id="settings" hidden>
           <header>
-            <h2>Controls</h2>
-            <button class="square" data-action="close" aria-label="Close controls">
+            <h2>Settings</h2>
+            <button class="square" data-action="close" aria-label="Close settings">
               <svg><use href="#close" /></svg>
             </button>
           </header>
+          <div id="settingsTabs" role="tablist" aria-label="Settings">
+            <button type="button" role="tab" id="keysTab" aria-selected="true" aria-controls="keysPanel">Controls</button>
+            <button type="button" role="tab" id="mediaTab" aria-selected="false" aria-controls="mediaPanel" tabindex="-1">Sound &amp; graphics</button>
+          </div>
+          <div id="keysPanel" role="tabpanel" aria-labelledby="keysTab">
           <p id="remapText">Select a binding, then press a key or mouse button.</p>
           <div id="bindings"></div>
           <label class="line sensitivity"
@@ -392,17 +398,14 @@
             <input type="range" min="30" max="150" step="5" value="100" id="sensitivity" />
             <output for="sensitivity" id="gain">100%</output>
           </label>
-          <label class="gameOption"
-            >Graphics<select id="quality">
-              <option value="auto">Auto</option>
-              <option value="high">High detail</option>
-              <option value="fast">Performance</option>
-            </select></label
-          >
           <div class="tips">
             <div>
               <b>Movement</b> Move the mouse to look and aim. Forward follows the camera. Scroll to zoom.
               Recenter to face the goal or find the ball.
+            </div>
+            <div>
+              <b>Jump</b> Meet the ball with your head to redirect it toward your aim, or with your boots to trap it.
+              Interception or Pass receiving sets the height, whichever is higher.
             </div>
             <div>
               <b>Curve / power</b> Tap the mode key to switch both shots and passes. Tap left or right to set
@@ -440,8 +443,34 @@
               or stepover can leave you stumbling. Sprint and tackle to slide.
             </div>
           </div>
+          </div>
+          <div id="mediaPanel" role="tabpanel" aria-labelledby="mediaTab" hidden>
+          <label class="gameOption"
+            >Graphics<select id="quality">
+              <option value="auto">Auto</option>
+              <option value="high">High detail</option>
+              <option value="fast">Performance</option>
+            </select></label
+          >
+          <div id="audioSettings">
+          <h3>Sound</h3>
+          <label class="line">Enable audio <input type="checkbox" id="audioEnabled"></label>
+          <label class="line">Master volume <input type="range" min="0" max="100" data-audio="master"><output id="mix-master"></output></label>
+          <label class="line">Pitch effects <input type="range" min="0" max="100" data-audio="effects"><output id="mix-effects"></output></label>
+          <label class="line">Stadium crowd <input type="range" min="0" max="100" data-audio="crowd"><output id="mix-crowd"></output></label>
+          <label class="line">Menu music <input type="range" min="0" max="100" data-audio="music"><output id="mix-music"></output></label>
+          <label class="line">Commentary <input type="range" min="0" max="100" data-audio="commentary"><output id="mix-commentary"></output></label>
+          <h3>Broadcast &amp; music</h3>
+          <label class="gameOption">Commentary frequency <select data-audio="frequency"><option value="constant">Constant play-by-play</option><option value="broadcast">Broadcast</option><option value="quiet">Occasional</option></select></label>
+          <label class="gameOption">Soundtrack <select data-audio="soundtrack"><option value="anime">Anime stadium anthem</option><option value="classic">Classic electronic</option></select></label>
+          <label class="line">Music during matches <input type="checkbox" data-audio="matchMusic"></label>
+          <label class="gameOption">Voice <select data-audio="voice"></select></label>
+          <label class="gameOption">Effects style <select data-audio="style"><option value="stadium">Realistic stadium</option><option value="arcade">Classic arcade</option></select></label>
+          <label class="line">Commentary captions <input type="checkbox" data-audio="subtitles"></label>
+          <button type="button" class="slab" id="audioPreview">Preview commentary</button></div>
+          </div>
           <footer>
-            <button id="reset" class="plain">Reset defaults</button
+            <button id="reset" class="plain">Reset controls</button
             ><button data-action="close" class="done">Done</button>
           </footer>
         </div>
@@ -531,6 +560,7 @@
     <script src="lobby.js"></script>
     <script src="career.js"></script>
     <script src="career-ui.js"></script>
+    <script src="audio.js"></script>
     <script src="main.js"></script>
   </body>
 </html>

@@ -68,30 +68,30 @@ for (const n of [1, 3, 5, 11]) {
   g.take(me);
   assert.equal(g.me, q);
   g.press('swap', 0, g.keep[0].id);
-  assert.equal(g.me, q); // F cannot track keepers, including in 11v11.
+  assert.equal(g.me, q); // Switch cannot track keepers, including in 11v11.
   g.press('swap', 0, g.field[1][0].id);
-  assert.equal(g.me, q); // F cannot track keepers, including in 11v11.
+  assert.equal(g.me, q); // Switch cannot track keepers, including in 11v11.
 }
 {
   const g = create(3, 1, false);
   g.setup(1);
   input.held.add('up');
   input.held.add('sprint');
-  g.press('burst');
+  g.press('tackle');
   assert.equal(g.me.move.type, 'slide');
   assert.equal(g.me.slideRest, 3.4);
   g.bot = () => {};
   g.updateBall = () => {};
   g.tackles = () => {};
   step(g, 165);
-  g.press('burst');
+  g.press('tackle');
   assert.equal(g.me.move, null);
   input.held.delete('sprint');
-  g.press('burst');
+  g.press('tackle');
   assert.equal(g.me.move.type, 'poke');
   step(g, 180);
   input.held.add('sprint');
-  g.press('burst');
+  g.press('tackle');
   assert.equal(g.me.move.type, 'slide');
   assert.ok(g.me.slideRest > 3.4 && g.me.slideRest <= 4.2);
 }

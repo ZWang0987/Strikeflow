@@ -6,7 +6,7 @@ function goalKick(g, team) {
   g.out(true);
   assert.equal(g.restart.team, team);
   assert.ok(Math.abs(L - Math.abs(g.restart.z) - goalBoxes().smallD) < 1e-6);
-  step(g, 130);
+  step(g, 100 * TUNE.restarts.outPause + 25);
   assert.equal(g.owner, g.keep[team]);
 }
 function aimAt(g, q) {
@@ -64,7 +64,7 @@ for (const [n, width, height] of [[1,4.4,2.15], [3,6.2,2.47], [5,7,2.62], [11,8,
   assert.ok(g.me.x > 5 && g.me.x < boxW);
   assert.ok(g.me.z > -L + 5 && g.me.z < -L + boxD);
   input.held.clear();
-  g.press('burst');
+  g.press('tackle');
   assert.equal(g.me.move, null);
   g.press('shoot');
   step(g, 65);
@@ -126,12 +126,12 @@ for (const n of [11]) {
   g.setup(1);
   g.press('keeper');
   input.held.add('left');
-  g.press('burst');
+  g.press('tackle');
   assert.ok(g.me.dive > 0);
   input.held.clear();
   step(g, 36);
   assert.ok(g.me.x < -1);
-  g.press('burst');
+  g.press('tackle');
   assert.ok(g.me.dive < 0.2);
   assert.equal(g.me.move, null);
   g.press('keeper');

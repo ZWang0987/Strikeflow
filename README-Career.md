@@ -1,4 +1,4 @@
-# Strikeflow v38 · My Career
+# Strikeflow v43 · My Career
 
 [Main manual](README.md) · [Balance settings](README-Tuning.md) · [Career engine](dist/career.js)
 
@@ -49,7 +49,7 @@ Choose **Match role** on Matchday to start in one of the listed positions. Your 
 
 ## On the pitch
 
-**My pro** locks you to your player, including at restarts. Use WASD to move relative to the camera. With a teammate on the ball, right-click to ask for a pass. Aim ahead of a runner while holding right-click to lead a pass. Hold and release left-click to shoot. Use Space for a skill or tackle and Shift to sprint. As a goalkeeper, move across the goal and use Space to dive. **Controls** shows your current bindings.
+**My pro** locks you to your player, including at restarts. Use WASD to move relative to the camera. With a teammate on the ball, right-click to ask for a pass. Aim ahead of a runner while holding right-click to lead a pass. Hold and release left-click to shoot. Press F to jump. Use Space to dribble, R to tackle and Shift to sprint. Press R while sprinting to slide. A header redirects a high ball toward your aim. A boot contact traps it. The higher of Interception and Pass receiving sets jump height. As a goalkeeper, move across the goal and use R to dive. **Settings → Controls** shows your current bindings.
 
 When another player takes a set piece, the AI handles the kick. In **Whole team**, the existing switching, keeper and taker controls apply. In either mode only your pro's recorded actions earn personal credit. Pausing and leaving discards the unfinished fixture. Finishing it commits the result once.
 

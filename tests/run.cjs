@@ -9,6 +9,7 @@ for (const suite of [
   'tactics',
   'aiShooting',
   'rules',
+  'aerial',
   'takers',
   'keepers',
   'keeperBalance',

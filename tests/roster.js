@@ -129,15 +129,15 @@ for (const [slot, [label, choices]] of Object.entries(LOADOUT)) {
     const g = start([p], 1, undefined, true);
     if (slot !== 'stand') input.held.add('up');
     if (slot === 'sprint') input.held.add('sprint');
-    g.press('burst', 0);
+    g.press('dribble', 0);
     if (slot === 'hold') step(g, 38);
     if (slot === 'double') {
-      g.release('burst', 40);
+      g.release('dribble', 40);
       step(g, 15);
-      g.press('burst', 160);
+      g.press('dribble', 160);
     }
     assert.equal(g.me.move?.type, move, label);
-    g.release('burst', 400);
+    g.release('dribble', 400);
     step(g, ['hold','double'].includes(slot) ? 22 : 44);
     assert.ok(Number.isFinite(g.ball.x + g.ball.y + g.ball.z));
     if (['rainbow', 'scoop', 'hop'].includes(move)) assert.ok(g.ball.y > 0.4);

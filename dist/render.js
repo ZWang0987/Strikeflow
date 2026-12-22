@@ -990,7 +990,7 @@ class Renderer {
   }
   // Match, wardrobe, and roster portraits use the same mesh and bone transforms.
   athlete(p, g) {
-    const base = this.project(p.x, 0, p.z), s = base.s;
+    const base = this.project(p.x, p.jumpY || 0, p.z), s = base.s;
     if (base.d < 1.1 || base.x < -2*s || base.x > this.w + 2*s ||
         base.y < -1.6*s || base.y > this.h + 2.55*s) return;
     Player3D.draw(this,p,g,base);
@@ -1496,7 +1496,7 @@ class Renderer {
       cost = Infinity;
     for (const q of g.players) {
       if (q === g.me || q.team !== g.me.team || (q.keeper && (!TRACK_KEEPERS || !g.manualKeeper))) continue;
-      const a = this.project(q.x, 1.05, q.z);
+      const a = this.project(q.x, 1.05 + (q.jumpY || 0), q.z);
       if (a.d < 1.1 || a.x < 6 || a.x > this.w - 6 || a.y < 4 || a.y > this.h - 5) continue;
       const dx = a.x - x,
         dy = a.y - y;
@@ -1515,7 +1515,7 @@ class Renderer {
       u = Math.max(0.88, this.unit),
       placed = [];
     const entries = g.players
-      .map((p) => ({ p, a: this.project(p.x, p.keeper ? 2.25 : 2.08, p.z) }))
+      .map((p) => ({ p, a: this.project(p.x, (p.jumpY || 0) + (p.keeper ? 2.25 : 2.08), p.z) }))
       .sort((a, b) => Number(b.p === g.me) - Number(a.p === g.me) || a.a.d - b.a.d);
     for (const { p, a } of entries) {
       if ((g.setPiece?.kind === 'penalty' || g.penaltyFlight) && p !== g.me &&
@@ -1730,7 +1730,7 @@ class Renderer {
       }
     }
     if (g.wait) {
-      const str = g.gkDrill ? 'MOVE TO START   /   ' + k.label('burst').toUpperCase() + ' TO DIVE' : g.drill
+      const str = g.gkDrill ? 'MOVE TO START   /   ' + k.label('tackle').toUpperCase() + ' TO DIVE' : g.drill
         ? (g.drill === 'attack' ? 'DRIBBLE' : 'TACKLE') +
           '    /    MOVE TO START    /    ' +
           k.label('reset').toUpperCase() +
@@ -1744,7 +1744,14 @@ class Renderer {
       const a = g.setPiece || g.penaltyFlight;
       const y = g.pens ? 108 : 77;
       let title = '', color = LIME;
-      if (g.pens?.result) {
+      const pause = g.restart;
+      if (pause && ['out','throw','corner','goalKick','extraTime'].includes(pause.kind)) {
+        const label = pause.kind === 'extraTime' ? 'EXTRA TIME   /   ' + (g.phase === 'et1' ? 'FIRST HALF' : 'SECOND HALF')
+          : pause.kind === 'out' ? 'OUT OF PLAY' :
+            RESTART_NAMES[pause.kind].toUpperCase() + '   /   ' + (pause.team ? 'RED' : 'BLUE');
+        title = label + '    ·    ' + Math.ceil(pause.time) + 's';
+        if (pause.team && pause.kind !== 'extraTime') color = '#ffcb96';
+      } else if (g.pens?.result) {
         title = (g.pens.team ? 'RED' : 'BLUE') + '   /   ' + g.pens.result.toUpperCase();
         if (g.pens.result !== 'Goal') color = '#ffc391';
       } else if (a) {
@@ -1754,10 +1761,10 @@ class Renderer {
           : a.kind === 'corner' ? key('pass') + '  SHORT  /  HOLD TO CROSS'
           : a.kind === 'throw' ? key('pass') + '  THROW  /  HOLD FOR LONG'
           : key('pass') + '  PASS' + (a.kind === 'indirect' ? ' TO A TEAMMATE' : '     ' + key('shoot') + '  SHOOT')
-          : penalty && !g.manualKeeper ? 'AI KEEPER' : penalty ? key('left') + ' / ' + key('right') + '  MOVE     ' + key('burst') + '  DIVE'
+          : penalty && !g.manualKeeper ? 'AI KEEPER' : penalty ? key('left') + ' / ' + key('right') + '  MOVE     ' + key('tackle') + '  DIVE'
           : (a.team ? 'RED' : 'BLUE') + ' TO PLAY';
         title = RESTART_NAMES[a.kind].toUpperCase() + '    /    ' + hint;
-        if (g.setPiece && (taking || g.multiplayer)) title += '    ' + Math.ceil(a.time) + 's';
+        if (g.setPiece && (taking || g.multiplayer || a.kind === 'free' || a.kind === 'indirect')) title += '    ' + Math.ceil(a.time) + 's';
         if (!taking) color = '#ffcb96';
       } else if (this.offsideWarning && g.passHeld >= 0) {
         title = 'OFFSIDE   /   ' + this.frameReceiver.name.toUpperCase();
@@ -1796,7 +1803,8 @@ class Renderer {
     const set = g.setPiece || g.penaltyFlight;
     const taking = set?.team === p.team;
     const defendingPenalty = set?.kind === 'penalty' && !taking;
-    const action = set ? defendingPenalty ? (g.manualKeeper ? 'DIVE' : 'AI GK') : !taking ? 'DEFEND' :
+    const airborne = !!(p.jumpY || p.jumpV);
+    const action = airborne ? p.nod ? 'HEADER' : 'AIRBORNE' : set ? defendingPenalty ? (g.manualKeeper ? 'DIVE' : 'AI GK') : !taking ? 'DEFEND' :
       set.kind === 'throw' ? 'THROW' : set.kind === 'indirect' ? 'PASS' : set.kind === 'corner' ? 'CROSS' : 'SHOOT'
       : p.keeper && g.control ? 'PASS' : p.keeper && !support ? 'DIVE' : support
       ? 'CALL PASS'
@@ -1807,11 +1815,11 @@ class Renderer {
         : p.fast
           ? 'SLIDE'
           : 'POKE';
-    const cooldown = set || support || (p.keeper && g.control) ? 0
+    const cooldown = airborne || set || support || (p.keeper && g.control) ? 0
       : !p.keeper && !g.control && p.fast ? Math.max(p.slideRest, p.cool) : p.cool;
     this.label(action, 63, 55, 16, combo ? LIME : cooldown ? '#7d91a9' : BLUE, 'left', true);
     this.label(
-      set ? defendingPenalty ? (g.manualKeeper ? k.label('burst').toUpperCase() : '') : !taking ? '' :
+      airborne ? Math.round(p.jumpY * 100) + ' cm' : set ? defendingPenalty ? (g.manualKeeper ? k.label('tackle').toUpperCase() : '') : !taking ? '' :
           k.label(['throw', 'indirect', 'corner'].includes(set.kind) ? 'pass' : 'shoot').toUpperCase()
         : support || (p.keeper && g.control)
         ? k.label('pass').toUpperCase()
@@ -1819,7 +1827,7 @@ class Renderer {
           ? 'AGAIN'
           : cooldown
             ? cooldown.toFixed(1) + 's'
-            : k.label('burst').toUpperCase(),
+            : k.label(g.control ? 'dribble' : 'tackle').toUpperCase(),
       193,
       55,
       15,
@@ -1894,15 +1902,19 @@ class Renderer {
           ]
         : [
             [k.label('swap'), 'Switch'],
-            g.owner?.team === p.team ? [k.label('pass'), 'Call pass'] : [k.label('burst'), p.keeper ? 'Dive' : 'Tackle'],
+            g.owner?.team === p.team ? [k.label('pass'), 'Call pass'] : [k.label('tackle'), p.keeper ? 'Dive' : 'Tackle'],
           ];
       if (g.control && !g.powerMode) actions.push([k.label('curlL') + ' / ' + k.label('curlR'), 'Curl']);
-      if (g.control && !p.keeper) actions.push([k.label('burst') + ' ×2', MOVES[chosen(p, 'double')]]);
+      if (g.control && !p.keeper) actions.push([k.label('dribble') + ' ×2', MOVES[chosen(p, 'double')]]);
       if (!g.careerLock && g.manualKeeper && !g.gkDrill && (p.keeper || (!g.control && g.keep[p.team])))
         actions.push([k.label('keeper'), p.keeper ? 'Outfield' : 'Keeper']);
       if (!g.careerLock && g.field[p.team].length > 1) actions.push([k.label('lock'), g.playerLock ? 'Unlock' : 'Lock']);
       else if (!g.control) actions.shift();
-      if (g.gkDrill) actions.splice(0, actions.length, [k.label('left') + ' / ' + k.label('right'),'Move'], [k.label('burst'),'Dive']);
+      if (g.gkDrill) actions.splice(0, actions.length, [k.label('left') + ' / ' + k.label('right'),'Move'], [k.label('tackle'),'Dive']);
+      if (airborne && !g.control) {
+        actions.splice(0,actions.length,['Mouse','Aim header'],['Auto','Foot trap']);
+      } else if (airborne) actions.length = 2;
+      else actions.splice(2, 0, [k.label('jump'), p.jumpRest ? 'Jump ' + p.jumpRest.toFixed(1) + 's' : 'Jump']);
       actions.push([k.label('center'), 'Recenter']);
       if (training) actions.push([k.label('reset'), 'Reset']);
       if (g.passLock && g.control) actions.splice(0,actions.length,

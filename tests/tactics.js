@@ -73,8 +73,8 @@ for (const n of [3,5,11]) {
   const host = buildSide(5, null, 'balanced', 'balanced');
   const guest = buildSide(5, null, 'balanced', 'balanced');
   host.me.profile = profile([], { stand: 'rainbow' });
-  host.press('burst', 0);
-  host.release('burst', 25);
+  host.press('dribble', 0);
+  host.release('dribble', 25);
   receiveFrame(guest, snapshot(host, 1));
   const displayed = guest.players[host.me.id].move;
   assert.ok(displayed.windup);
@@ -107,12 +107,12 @@ for (const tap of ['rainbow','scoop','hop']) {
   for (const combo of ['hold','double']) {
     const g = create(3);
     g.me.profile = profile(['efficientDribbler'], { stand: tap, hold: 'heel', double: 'dash' });
-    g.press('burst',0);
+    g.press('dribble',0);
     assert.equal(g.me.energy,0.95);
-    if (combo === 'double') g.release('burst',40);
+    if (combo === 'double') g.release('dribble',40);
     step(g,32);
     assert.ok(g.control);
-    if (combo === 'double') g.press('burst', 325);
+    if (combo === 'double') g.press('dribble', 325);
     else step(g,6);
     assert.equal(g.me.move.type, combo === 'double' ? 'dash' : 'heel');
     assert.ok(g.me.energy >= 0.95);
@@ -137,13 +137,13 @@ for (const energy of [1,0.5,0.15,0]) {
   input.held.add('up');
   input.held.add('sprint');
   g.bot = g.updateBall = g.tackles = () => {};
-  g.press('burst');
+  g.press('tackle');
   assert.equal(g.me.slideRest,1.7);
   step(g,165);
-  g.press('burst');
+  g.press('tackle');
   assert.equal(g.me.move,null);
   step(g,6);
-  g.press('burst');
+  g.press('tackle');
   assert.equal(g.me.move.type,'slide');
 }
 for (const carrying of [true,false]) for (const marathon of [true,false]) {

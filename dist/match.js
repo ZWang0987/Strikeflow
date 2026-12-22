@@ -83,6 +83,26 @@ function advanceMove(m, dt) {
   const rate = m.windup && m.t < TUNE.skills.windupPhase ? TUNE.skills.windupPhase / TUNE.skills.holdTime : 1;
   m.t = Math.min(m.dur, m.t + dt * rate);
 }
+// Airborne movement is separate from the cosmetic jump in a dribble trick.
+// Derive takeoff from the desired peak. Closed-form gravity keeps the same
+// arc on the host, in offline play and during guest-side interpolation.
+function jumpHeight(p) {
+  const best = Math.max(p.ratings.interception, p.ratings.receiving);
+  return lerp(TUNE.aerial.minHeight, TUNE.aerial.maxHeight, clamp(best / MAX_RATING));
+}
+function advanceJump(p, dt) {
+  p.nod = Math.max(0, p.nod - dt);
+  if (!p.jumpV && !p.jumpY) {
+    p.jumpRest = Math.max(0, p.jumpRest - dt);
+    return;
+  }
+  p.jumpY += (p.jumpV - 0.5 * TUNE.aerial.gravity * dt) * dt;
+  p.jumpV -= TUNE.aerial.gravity * dt;
+  if (p.jumpY <= 0 && p.jumpV <= 0) {
+    p.jumpV = p.jumpY = 0;
+    p.jumpRest = TUNE.aerial.recovery;
+  }
+}
 function player(id, team, i, home, keeper = false) {
   return {
     id,
@@ -581,6 +601,7 @@ class Match {
         recoverTouch: 0,
         pressureCheck: 0,
         calledUntil: -1,
+        jumpY: 0, jumpV: 0, jumpRest: 0, nod: 0,
         inv: 0,
         energy: 1,
         kick: 0,
@@ -908,6 +929,7 @@ class Match {
     this.notice(title + (q ? '  ·  ' + q.name : ''), spec.power ? POWER : spec.air ? '#aee3ff' : BLUE, 0.77);
   }
   notice(str, color = 'white', secs = 0.8) {
+    if (/^Saved/.test(str) && typeof StadiumAudio !== 'undefined') { this.audio('save'); StadiumAudio.event('save',this); }
     this.lastEvent = str;
     this.noticeTime = secs;
     this.noticeColor = color;
@@ -956,7 +978,7 @@ class Match {
     if (this.penaltyFlight || this.pens?.result || this.setPiece) {
       const a = this.setPiece || this.penaltyFlight;
       if (k === 'swap' && this.setPiece) return this.chooseTaker(-1, a.id);
-      if (a?.kind === 'penalty' && a.keeper === this.me && k === 'burst') {
+      if (a?.kind === 'penalty' && a.keeper === this.me && k === 'tackle') {
         this.divePenalty(a, Number(this.keys.has('right')) - Number(this.keys.has('left')));
         return;
       }
@@ -1014,14 +1036,23 @@ class Match {
     if (
       this.scoreTime ||
       this.restart ||
-      !['up', 'left', 'down', 'right', 'shoot', 'pass', 'burst'].includes(k)
+      !['up', 'left', 'down', 'right', 'shoot', 'pass', 'dribble', 'tackle', 'jump'].includes(k)
     )
       return;
+    // Host and guest submit intent separately. A turnover must never turn
+    // an attempted dribble into a tackle or a defensive press into a skill.
+    if (k === 'dribble' && (!this.control || this.me.keeper)) return;
+    if (k === 'tackle' && this.owner?.team === this.me.team) return;
     if (this.wait) {
       this.wait = false;
       if (!this.practice) this.audio('start');
     }
     const p = this.me;
+    if (k === 'jump') {
+      if (this.jump(p)) this.audio('dash');
+      return;
+    }
+    if ((p.jumpY || p.jumpV) && (k === 'dribble' || k === 'tackle')) return;
     if (k === 'pass' && this.control && !p.stun) {
       this.clearInput();
       this.passStart = stamp;
@@ -1035,13 +1066,16 @@ class Match {
       this.charge = 0;
       this.audio('charge');
     }
-    if (k === 'pass' && !this.control && this.owner?.team === p.team && !p.stun) {
-      p.calledUntil = this.time + 1.7;
+    // A locked player can also call while a teammate is about to receive.
+    // Clear on receiving the ball so a quick return cannot trigger an echo.
+    if (k === 'pass' && !this.control && !p.stun && (this.owner?.team === p.team ||
+        (this.playerLock && this.shot?.kind === 'pass' && this.shot.team === p.team))) {
+      p.calledUntil = this.time + TUNE.aerial.callTime;
       this.notice('Calling for pass', LIME);
       return;
     }
-    if (k === 'burst' && p.keeper) {
-      if (p.cool || p.stun || this.owner?.team === p.team) return;
+    if (k === 'tackle' && p.keeper) {
+      if (p.cool || p.stun) return;
       // Commit to the movement side or, from a standstill, the ball side.
       const lateral = this.moveVector().x;
       const side = Math.abs(lateral) > 0.1 ? lateral : this.ball.x + this.ball.vx * 0.18 - p.x;
@@ -1051,15 +1085,13 @@ class Match {
       this.audio('dash');
       return;
     }
-    if (k === 'burst' && !p.stun) {
-
+    if ((k === 'dribble' || k === 'tackle') && !p.stun) {
       // Prevent offensive dribbling while recovering stamina.
       if (this.control && p.tired) {
         this.notice('Recovering stamina');
         return;
       }
 
-      if (!this.control && this.owner?.team === p.team) return;
       const v = this.moveVector(),
         moving = length2(p.vx, p.vz) > TUNE.skills.movingSpeed || !!(v.x || v.z);
       const sprint = moving && this.keys.has('sprint') && !p.tired;
@@ -1094,7 +1126,7 @@ class Match {
   // A release commits exactly one kick. A turnover or pause cancels any pending charge.
   release(k, stamp) {
     if (this.setPiece?.kind === 'throw' && k === 'shoot') k = 'pass';
-    if (k === 'burst' && this.tapMove) this.tapMove.held = false;
+    if (k === 'dribble' && this.tapMove) this.tapMove.held = false;
     if (k === 'pass' && this.passHeld >= 0) {
       if (Number.isFinite(stamp)) this.passHeld = Math.max(0, (stamp - this.passStart) / 1000);
       if (this.control && !this.me.stun && !this.restart && !this.scoreTime) this.pass();
@@ -1106,7 +1138,7 @@ class Match {
       !this.restart &&
       !this.scoreTime &&
       !this.me.stun &&
-      (this.control || (!this.owner && dist(this.me, this.ball) < 1.38 && this.ball.y < 1.42))
+      (this.control || (!this.owner && !this.me.jumpY && dist(this.me, this.ball) < 1.38 && this.ball.y < 1.42))
     ) {
       if (!this.owner && (this.authority || this).illegalTouch(this.me)) return;
       const spec = this.shotSpec();
@@ -1128,6 +1160,7 @@ class Match {
     // Applies to swaps, possession changes, unlocking and restarts alike.
     if (p?.keeper && !this.manualKeeper) return;
     if (p && p !== this.me) {
+      this.me.calledUntil = -1;
       if (this.shot?.player === this.me) this.shot.handoff = false;
       this.me = p;
       this.switchId = -1;
@@ -1287,7 +1320,7 @@ class Match {
     const lateral = (b.x - p.x) * Math.cos(p.yaw) - (b.z - p.z) * Math.sin(p.yaw);
     p.strikeSide = Math.abs(lateral) > 0.04 ? Math.sign(lateral) : p.touchSide;
     let target = null;
-    if (p === this.me && (spec.pass || speed > 12)) {
+    if (!spec.header && p === this.me && (spec.pass || speed > 12)) {
       const planned = spec.pass ? spec : this.shotSpec(this.charge, true);
       const landing = forecast(b, p, planned).path.at(-1);
       target = { ...landing, late: !!spec.late, spread: targetRadius(this.charge, this.shooting.late) };
@@ -1303,6 +1336,8 @@ class Match {
       age: 0,
       kind: spec.pass ? 'pass' : speed > 19 ? 'shot' : 'kick',
       cross: restart?.kind === 'corner' && spec.air ? forecast(b, p, spec).path.at(-1) : null,
+      wideCross: !!(spec.pass && spec.air && !spec.hand && Math.abs(b.x) > POST &&
+        b.x * b.vx < 0 && Math.abs(b.vx) >= 0.5 * Math.abs(b.vz)),
       handoff: p.keeper && p === this.me && !this.playerLock,
       power: speed / 32,
       drive: !!spec.power,
@@ -1311,12 +1346,13 @@ class Match {
       player: p,
       target,
     };
-    p.kick = TUNE.feedback.kickPose;
+    p.kick = spec.header ? 0 : TUNE.feedback.kickPose;
     p.yaw = yaw;
     p.move = null;
     p.vx *= TUNE.feedback.followThrough;
     p.vz *= TUNE.feedback.followThrough;
     this.trail = [];
+    if (!spec.pass && speed > 19 && typeof StadiumAudio !== 'undefined') StadiumAudio.event('shot',match,{player:p});
     this.audio(spec.power && timed ? 'power' : timed ? 'flow' : !spec.pass && speed > 19 ? 'shot' : 'pass');
     this.burstFX(b, spec.perfect ? PERFECT_GOLD : p.team ? RED : spec.power ? POWER : timed ? LIME : BLUE, timed ? TUNE.feedback.timedBurst : TUNE.feedback.regularBurst);
     if (p === this.me) {
@@ -1381,6 +1417,7 @@ class Match {
     const lateral = (this.ball.x - p.x) * Math.cos(p.yaw) - (this.ball.z - p.z) * Math.sin(p.yaw);
     if (Math.abs(lateral) > 0.035) p.touchSide = Math.sign(lateral);
     this.shot = null;
+    p.calledUntil = -1;
     p.receivedAt = wasPass ? this.time : -10;
     if (prior !== p.team) this.turnover = this.time;
     this.owner = p;
@@ -1432,6 +1469,7 @@ class Match {
     this.flow = 0;
     this.noticeTime = 0;
     this.audio('goal');
+    typeof StadiumAudio !== 'undefined' && StadiumAudio.event('goal',this,{player:this.last});
     this.burstFX(this.ball, team ? RED : LIME, TUNE.feedback.goalBurst);
     this.shot = null;
     this.owner = null;
@@ -1516,10 +1554,13 @@ class Match {
     if (kind === 'indirect' && Math.abs(x) < goalBoxes().smallW && dir * z > L - goalBoxes().smallD)
       z = dir * (L - goalBoxes().smallD);
     this.restart = {
-      kind, team, time: TUNE.restarts.pause, corner: kind === 'corner', end: ['corner', 'goalKick'].includes(kind),
+      kind, team,
+      time: ['throw','corner','goalKick'].includes(kind) ? TUNE.restarts.outPause : TUNE.restarts.pause,
+      corner: kind === 'corner', end: ['corner', 'goalKick'].includes(kind),
       x: kind === 'throw' ? Math.sign(x) * W : clamp(x, 0.4 - W, W - 0.4),
       z: clamp(z, 0.4 - L, L - 0.4)
     };
+    for (const p of this.players) p.jumpY = p.jumpV = p.nod = 0;
     this.flagged = this.firstTouch = this.goalKickTaker = this.setPiece = null;
     this.owner = this.shot = null;
     this.freeze = this.flow = 0;
@@ -1527,14 +1568,16 @@ class Match {
     this.red?.clearInput();
     this.ruleNotice((reason ? reason + ' · ' : '') + RESTART_NAMES[kind] + ' · ' +
       (team ? 'Red' : 'Blue'), team ? '#ffa79e' : BLUE, 1.12);
-    this.audio('tap');
+    this.audio('whistle');
+    if (typeof StadiumAudio !== 'undefined') StadiumAudio.event(reason === 'Offside' ? 'offside' : kind,this);
   }
   out(end) {
     const b = this.ball;
     if (this.practice) {
       this.owner = this.shot = null;
       this.clearInput();
-      this.restart = { time: 1, practice: true };
+      for (const p of this.players) p.jumpY = p.jumpV = p.nod = 0;
+      this.restart = { time: TUNE.restarts.outPause, practice: true, kind: 'out' };
       this.notice('Out of play', 'white', 1);
       this.audio('tap');
       return;
@@ -1582,6 +1625,7 @@ class Match {
   place(p, x, z, yaw) {
     Object.assign(p, { x: clamp(x, -W, W), z: clamp(z, 0.32 - L, L - 0.32), yaw,
       vx: 0, vz: 0, run: 0, dash: 0, fast: false, move: null, stun: 0, stagger: 0,
+      jumpY: 0, jumpV: 0, jumpRest: 0, nod: 0,
       dive: 0, kick: 0, hold: 0, press: 0, chaseOwner: null, pressTarget: null, inv: 0, evade: 0, supportGoal: null, calledUntil: -1 });
   }
   setBall(x, z, y) {
@@ -1647,8 +1691,11 @@ class Match {
     const yaw = throwing ? inward * Math.PI / 2 : corner ? Math.atan2(-x, -dir * 9) : Math.atan2(-x, dir * L - z);
     const pad = team ? this.red : this, defense = team ? this : this.red;
     const a = this.setPiece = { kind, team, taker: q, keeper, yaw, id: ++this.pieceId,
-      time: pad ? TUNE.restarts.playerTime : penalty ? TUNE.restarts.penaltyWait + Math.random() * TUNE.restarts.penaltyJitter : TUNE.restarts.aiTime,
+      time: kind === 'free' || kind === 'indirect' ? TUNE.restarts.freeTime :
+        pad ? TUNE.restarts.playerTime : penalty ? TUNE.restarts.penaltyWait + Math.random() * TUNE.restarts.penaltyJitter : TUNE.restarts.aiTime,
       locked: pad?.playerLock ? pad.me : null, defending: defense?.me, diving: false };
+    // CPU decisions can finish early. The visible legal deadline stays the same.
+    if (!pad && (kind === 'free' || kind === 'indirect')) a.auto = TUNE.restarts.aiTime;
     this.setBall(x, z, throwing ? TUNE.restarts.throwHeight : BALL);
     for (const p of this.players) this.place(p, p.x, p.z, Math.atan2(x - p.x, z - p.z));
     this.place(q, x - (throwing ? 0 : 0.54) * Math.sin(yaw), z - (throwing ? 0 : 0.54) * Math.cos(yaw), yaw);
@@ -1785,7 +1832,7 @@ class Match {
       a.taker.yaw = pad.view.aim().yaw;
     }
     a.time -= dt;
-    if (a.time <= 0) {
+    if (a.time <= 1e-8 || (a.auto != null && (a.auto -= dt) <= 1e-8)) {
       pad?.clearInput();
       this.autoPiece(a);
     }
@@ -1802,8 +1849,8 @@ class Match {
       this.clock = this.duration / TUNE.rules.extraTimeDivisor;
       this.setup(first ? 1 : 0);
       this.view.resetLook(this);
-      this.ruleNotice('Extra time · ' + (first ? 'First half' : 'Second half'), LIME, 2.25);
-      this.audio('start');
+      this.restart = { kind: 'extraTime', time: TUNE.restarts.extraPause, team: this.side };
+      this.audio('whistle');
     } else if (this.score[0] === this.score[1]) {
       this.phase = 'shootout';
       this.pens = { goals: [0, 0], taken: [0, 0], used: [0, 0], last: [-1, -1], team: 0, result: '', delay: 0 };
@@ -1815,6 +1862,7 @@ class Match {
     this.winner = Number(score[1] > score[0]);
     this.done = true;
     this.audio('end');
+    if (typeof StadiumAudio !== 'undefined') StadiumAudio.event('end',this);
   }
   nextPenalty() {
     const ps = this.pens;
@@ -1902,12 +1950,14 @@ class Match {
     if (goal) ps.goals[a.team]++;
     ps.result = goal ? 'Goal' : save ? 'Saved' : post ? 'Woodwork' : 'Miss';
     ps.delay = TUNE.rules.penaltyPause;
-    this.audio(goal ? 'goal' : 'tackle');
+    this.audio(goal ? 'goal' : save ? 'save' : 'tackle');
+    if (typeof StadiumAudio !== 'undefined') StadiumAudio.event('penaltyResult',this,{result:ps.result});
     this.burstFX(b, goal ? LIME : 'white', goal ? 30 : 10);
   }
   restartPlay() {
     const r = this.restart;
     this.restart = null;
+    if (r.kind === 'extraTime') return this.audio('start');
     if (r.practice) {
       this.setup(0);
       this.view.snap(this);
@@ -1985,7 +2035,7 @@ class Match {
       return;
     }
     if (this.restart) {
-      if ((this.restart.time -= dt) <= 0) this.restartPlay();
+      if ((this.restart.time -= dt) <= 1e-8) this.restartPlay();
       return;
     }
     if (this.scoreTime > 0) {
@@ -2153,12 +2203,22 @@ class Match {
     if (previous && previous.validUntil > this.time && previous.shot === this.shot &&
         previous.last === this.last && previous.vx * b.vx + previous.vz * b.vz > 0) return previous;
     const ghost = { ...b }, samples = [];
+    let goalThreat = -1;
     for (let i = 1; i <= 38; i++) {
+      const x = ghost.x, y = ghost.y, z = ghost.z;
       integrate(ghost, 0.04);
+      // Interpolate the goal-plane crossing on the same curved flight that
+      // runners and keepers read. A wide or high shot needs no headed block.
+      if (Math.abs(ghost.z) >= L && Math.abs(z) < L) {
+        const end = Math.sign(ghost.z);
+        const t = (end * L - z) / (ghost.z - z);
+        if (Math.abs(lerp(x, ghost.x, t)) < POST - BALL && lerp(y, ghost.y, t) < BAR - BALL)
+          goalThreat = end > 0 ? 1 : 0;
+      }
       if (i % 2 === 0) samples.push({ x:ghost.x, z:ghost.z, y:ghost.y, t:i * 0.04 });
       if (Math.abs(ghost.z) >= L || Math.abs(ghost.x) >= W) break;
     }
-    return this.ballRead = { samples, last:this.last, shot:this.shot, at:this.time,
+    return this.ballRead = { samples, goalThreat, last:this.last, shot:this.shot, at:this.time,
       validUntil:this.time + 0.076, vx:b.vx, vz:b.vz };
   }
   // The first reachable point differs for each defender. Read the bend and
@@ -2273,6 +2333,7 @@ class Match {
         'evade',
       ])
         p[k] = Math.max(0, p[k] - dt);
+      advanceJump(p, dt);
       if (p.move) advanceMove(p.move, dt);
       if (p.move && p.move.t >= p.move.dur) {
         if (p.move.type === 'step') p.touchSide = -p.move.startSide;
@@ -2281,6 +2342,7 @@ class Match {
         p.move = null;
       }
       if (p === o) p.hold += dt;
+      if (!o && p !== this.me && p !== this.red?.me) this.aiJump(p);
       if (p.keeper) {
         this.keeper(p, dt);
         continue;
@@ -2335,7 +2397,11 @@ class Match {
         p.energy = clamp(p.energy + (pressing ? -TUNE.stamina.pressDrain / p.stats.endurance : TUNE.stamina.aiRecovery * p.stats.regen) * dt);
         if (p.energy < TUNE.stamina.exhausted) p.tired = true;
         if (p.energy > TUNE.stamina.recovered) p.tired = false;
-        if (runner) this.runToPass(p,dt);
+        if (p.jumpY || p.jumpV) {
+          // Keep the run through contact. An AI player cannot start a
+          // ground tackle, dribble or pass until landing.
+          p.x += p.vx * dt; p.z += p.vz * dt;
+        } else if (runner) this.runToPass(p,dt);
         else this.bot(p, chasing, target, dt);
       }
     }
@@ -2616,6 +2682,16 @@ class Match {
     }
     return best;
   }
+  answerCall(p) {
+    const pad = p.team ? this.red : this;
+    const q = pad?.me;
+    if (!pad?.playerLock || q === p || q.stun || q.calledUntil <= this.time || p.move) return false;
+    const d = dist(p, q);
+    if (d < 1.6 || d > passRange(p.stats, d > TUNE.aiPlay.longPass && trait(p,'outlet')) ||
+        (!this.practice && !this.exemptPlay() && this.beyond(q))) return false;
+    this.feed(p, q);
+    return true;
+  }
   feed(p, q) {
     q.calledUntil = -1;
     const d = dist(p, q), sense = this.passSense(p);
@@ -2797,6 +2873,9 @@ class Match {
         near = this.closest(1 - p.team, p),
         pressure = near ? dist(near, p) : Infinity;
       if (p.move) return this.steer(p, 0, dir, level.pace, dt);
+      // A locked human can call a ball back even under pressure. Keep
+      // offside, range and the passer's reaction time in force.
+      if (p.hold > level.react && this.answerCall(p)) return;
       // Choose a first-time layoff if a teammate has an open path and the
       // player receiving with their back to pressure has a short window.
       if (this.size > 1 && !this.drill && pressure < 3.2 && d > 12 &&
@@ -3271,12 +3350,18 @@ class Match {
     if (this.manualKeeper && pad?.me === p) return this.controlKeeper(p, pad, dt);
     p.fast = false;
     const dir = face(p.team), b = this.ball;
+    if (p.jumpY || p.jumpV) {
+      p.x += p.vx * dt; p.z += p.vz * dt;
+      this.boundKeeper(p);
+      return;
+    }
     const level = p.team || this.multiplayer ? this.ai : LEVELS[1];
     const current = L + p.z * dir, depth = L + b.z * dir;
     const sweeper = trait(p, 'sweeper');
     const lateral = level.keeper * Math.min(TUNE.keeper.lateralLimit, p.stats.saves);
     const rush = (sweeper ? TUNE.keeper.sweepSpeed : TUNE.keeper.rushSpeed) * clamp(Math.sqrt(p.stats.saves), 0.78, 1.14);
     if (this.owner === p) {
+      if (p.hold > level.react && this.answerCall(p)) return;
       if (p.hold > TUNE.keeper.hold) {
         const q = this.outlet(p) || this.closest(p.team, p);
         if (q && dist(p, q) < TUNE.keeper.outletRange) this.feed(p, q);
@@ -3469,7 +3554,8 @@ class Match {
       b.z = clamp(b.z, -L + BALL, L - BALL);
     }
     b.spin += (length2(b.vx, b.vz) * dt) / BALL;
-    b.y = lerp(b.y, BALL + (o.keeper ? 0.79 : TUNE.touch.bounce * o.run * Math.abs(Math.sin(phase))), a);
+    if (o.jumpY) b.y = o.jumpY + (o.keeper ? 0.90 : TUNE.aerial.footHeight);
+    else b.y = lerp(b.y, BALL + (o.keeper ? 0.79 : TUNE.touch.bounce * o.run * Math.abs(Math.sin(phase))), a);
     if (
       o === this.me && !o.keeper &&
       o.run > 0.6 &&
@@ -3481,7 +3567,7 @@ class Match {
     }
     if (!o.keeper) {
       for (const p of this.players) {
-        if (p.team === o.team || p.stun || p.move || o.inv > 0) continue;
+        if (p.team === o.team || p.jumpY || p.stun || p.move || o.inv > 0 || b.y > 0.68) continue;
         if (p.keeper && dist(p, b) < (p.dive > 0.08 ? TUNE.saves.feetDive : TUNE.saves.feetStanding) * p.stats.saves) {
           this.take(p);
           this.notice('Saved');
@@ -3494,6 +3580,126 @@ class Match {
         }
       }
     }
+  }
+  // ── Aerial challenges ──
+  // The controller picks a takeoff time, never a height or a result.
+  jump(p) {
+    if (p.jumpRest || p.jumpY || p.jumpV || p.move || p.stun || p.dive || p.kick) return false;
+    p.jumpV = Math.sqrt(2 * TUNE.aerial.gravity * jumpHeight(p));
+    return true;
+  }
+  // AI outfield players stay on their feet for normal receptions. Leave
+  // goalkeepers on their regular catch/dive logic and human jumps on input.
+  aiJump(p) {
+    const b = this.ball, f = this.shot, bit = 1 << p.team;
+    if (!f || f.kind === 'rainbow' || (f.aerialDecided & bit) || p.keeper ||
+        p.jumpY || p.jumpV || p.jumpRest || p.stun || p.move || p.dive || p.kick ||
+        this.flagged?.has(p) || this.firstTouch?.taker === p || (p === this.last && b.lock) ||
+        (b.y < 1 && b.vy < 2)) return;
+    const defending = f.team !== p.team, pass = f.kind === 'pass';
+    // Never redirect a teammate's shot. Only the intended receiver of a
+    // corner or a lofted cross from the wing may try a headed finish.
+    if (!defending && !(pass && f.receiver === p && (f.cross || f.wideCross))) return;
+    const peak = Math.sqrt(2 * jumpHeight(p) / TUNE.aerial.gravity);
+    if (dist(p,b) > (Math.hypot(b.vx,b.vz) + Math.hypot(p.vx,p.vz)) * peak + TUNE.aerial.aiRadius) return;
+    const route = this.readFlight(), dir = face(p.team);
+    const block = route.goalThreat === p.team;
+    if (!pass && !block) return;
+    if (!defending && route.goalThreat !== -1) return;
+    for (const point of route.samples) {
+      const t = point.t - (this.time - route.at);
+      if (t < TUNE.aerial.aiLead) continue;
+      if (t > peak + 0.04) break;
+      const height = TUNE.aerial.gravity * t * (peak - 0.5 * t);
+      if (Math.abs(point.y - height - TUNE.aerial.headHeight) > TUNE.aerial.headWindow ||
+          Math.hypot(p.x + p.vx*t - point.x, p.z + p.vz*t - point.z) > TUNE.aerial.aiRadius ||
+          Math.abs(point.z) >= L || Math.abs(point.x) >= W) continue;
+      let chance;
+      if (block) chance = TUNE.aerial.aiGoalBlock;
+      else if (defending) {
+        const box = goalBoxes();
+        const inside = L + dir * point.z <= box.boxD && Math.abs(point.x) <= box.boxW;
+        chance = inside ? TUNE.aerial.aiBoxClear : TUNE.aerial.aiIntercept;
+      } else {
+        if (Math.hypot(point.x, dir * L - point.z) > TUNE.aerial.aiFinishRange) continue;
+        chance = TUNE.aerial.aiFinish;
+      }
+      // Store the decision on this flight. A declined jump must not be
+      // rerolled every 10 ms or by each teammate in the same crowd.
+      f.aerialDecided = (f.aerialDecided || 0) | bit;
+      if (Math.random() < chance) this.jump(p);
+      return;
+    }
+  }
+  // Sweep the ball through each player's two contact zones. Intersect
+  // the horizontal and vertical time intervals so a fast vertical drop or
+  // cross cannot skip a boot or register through the chest between ticks.
+  aerialTouch(x, y, z, speed, dt) {
+    const b = this.ball, dx = b.x - x, dy = b.y - y, dz = b.z - z;
+    const span = dx*dx + dz*dz;
+    let winner = null, head = false, earliest = Infinity, best = Infinity;
+    for (const p of this.players) {
+      if (p.jumpY < TUNE.aerial.minContact || p.stun || (p === this.last && b.lock > 0)) continue;
+      const ox = x - p.x, oz = z - p.z;
+      const previous = Math.max(0, p.jumpY - dt * (p.jumpV + 0.5 * dt * TUNE.aerial.gravity));
+      const rise = dy - (p.jumpY - previous);
+      const boost = trait(p,'trap') ? TUNE.aerial.trapReach : 1;
+      const offset = ox*ox + oz*oz, dot = ox*dx + oz*dz;
+      for (let zone = 0; zone < 2; zone++) {
+        const radius = zone ? TUNE.aerial.footRadius * boost : TUNE.aerial.headRadius;
+        const tolerance = zone ? TUNE.aerial.footWindow * boost : TUNE.aerial.headWindow;
+        const h = y - previous - (zone ? TUNE.aerial.footHeight : TUNE.aerial.headHeight);
+        let enter = 0, exit = 1;
+        if (Math.abs(rise) < 1e-9) {
+          if (Math.abs(h) > tolerance) continue;
+        } else {
+          const t = -h/rise, spread = tolerance/Math.abs(rise);
+          enter = Math.max(enter,t-spread);
+          exit = Math.min(exit,t+spread);
+        }
+        if (enter > exit) continue;
+        if (span < 1e-9) {
+          if (offset > radius*radius) continue;
+        } else {
+          const disc = dot*dot - span*(offset-radius*radius);
+          if (disc < 0) continue;
+          const root = Math.sqrt(disc);
+          enter = Math.max(enter, (-dot-root)/span);
+          exit = Math.min(exit, (-dot+root)/span);
+        }
+        if (enter > exit || enter > earliest || (enter === earliest && offset >= best)) continue;
+        earliest = enter;
+        best = offset;
+        winner = p;
+        head = !zone;
+      }
+    }
+    if (!winner) return false;
+    b.x = x + earliest*dx;
+    b.y = y + earliest*dy;
+    b.z = z + earliest*dz;
+    const p = winner, pad = this.me === p ? this : this.red?.me === p ? this.red : null;
+    if (this.illegalTouch(p)) return true;
+    if (!head) {
+      this.take(p);
+      p.recoverTouch = 0;
+      if (!this.restart) b.y = p.jumpY + TUNE.aerial.footHeight;
+      pad?.notice('Air trap', LIME);
+      this.audio('dribble');
+      return true;
+    }
+    // A deliberate header starts a fresh flight at head height, with a new
+    // offside line. The incoming kick's timing multiplier does not carry over.
+    const yaw = pad ? pad.view.aim().yaw : Math.atan2(-p.x, face(p.team) * L - p.z);
+    const pace = Math.min(TUNE.aerial.headerLimit, TUNE.aerial.headerBase + speed * TUNE.aerial.headerCarry);
+    const boost = trait(p,'header') ? TUNE.aerial.headerBoost : 1;
+    pad?.clearInput();
+    this.launch(p, { header: true, yaw, speed: pace * boost, limit: TUNE.aerial.headerLimit * boost,
+      lift: TUNE.aerial.headerLift, curl: 0, placed: true });
+    p.nod = TUNE.aerial.nodTime;
+    this.ballRead = null;
+    this.ruleNotice('Header · ' + p.name, p.team ? '#ffb8a9' : LIME, 0.7);
+    return true;
   }
   // Sweep the ball center against each post and bar expanded by the ball
   // radius. Even a top-power shot cannot skip the frame in one 10 ms step.
@@ -3534,7 +3740,8 @@ class Match {
     b.vz = TUNE.rules.frameRetention * b.vz - TUNE.rules.frameImpulse * dot * nz;
     b.curl *= TUNE.rules.frameSpin;
     this.shot = this.ballRead = null;
-    this.audio('tackle');
+    this.audio('post');
+    if (typeof StadiumAudio !== 'undefined') StadiumAudio.event('post',this);
     this.ruleNotice(bar ? 'Crossbar' : 'Off the post');
     return true;
   }
@@ -3593,7 +3800,9 @@ class Match {
     }
     if (this.frameHit(px, py, pz)) return;
     if (this.checkBoundary() || this.challenged()) return;
+    if (this.aerialTouch(px, py, pz, speed, dt)) return;
     for (const p of this.players) {
+      if (p.jumpY || p.jumpV) continue;
       if (p.stun || (p === this.last && b.lock > 0) || p.move?.type === 'slide') continue;
       const d = dist(p, b);
       if (p.keeper) {

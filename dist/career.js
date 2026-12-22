@@ -125,6 +125,7 @@ const Career = (() => {
             'wall',
             'chaser',
             'poacher',
+            'header',
           ].filter((k) => TRAITS[k]);
     let name;
     do name = String.fromCharCode(65 + int(w, 26)) + '. ' + pick(w, surnames);
@@ -1265,13 +1266,13 @@ class CareerMatch extends Match {
   }
   preparePiece(r) {
     super.preparePiece(r);
-    if (this.aiTakes()) this.setPiece.time = TUNE.restarts.aiTime;
+    if (this.aiTakes()) this.setPiece.auto = TUNE.restarts.aiTime;
   }
   pieceStep(dt) {
     if (!this.aiTakes()) return super.pieceStep(dt);
     const a = this.setPiece;
     if (a.kind === 'penalty') this.guardPenalty(a, dt);
-    if ((a.time -= dt) <= 0) this.autoPiece(a);
+    if ((a.time -= dt) <= 1e-8 || (a.auto -= dt) <= 1e-8) this.autoPiece(a);
   }
   endPeriod() {
     if (!this.league) return super.endPeriod();
@@ -1288,7 +1289,15 @@ class CareerMatch extends Match {
     if (kind === 'blocks' || kind === 'saves') this.assist = null;
   }
   launch(p, spec) {
+    // A headed finish still completes the cross, without taking possession.
+    const delivery = spec.header && this.shot?.kind === 'pass' ? this.shot : null;
     super.launch(p, spec);
+    if (delivery && delivery.player !== p && this.shot?.player === p) {
+      if (delivery.team === p.team) {
+        this.careerEvent('complete', delivery.player);
+        this.assist = { from: delivery.player, to: p, time: this.time };
+      } else this.careerEvent('interceptions', p, delivery.player);
+    }
     if (this.shot?.player !== p) return;
     if (spec.pass) this.careerEvent('passes', p);
     else if (this.shot.kind === 'shot' && !p.keeper) this.careerEvent('shots', p);

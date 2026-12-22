@@ -703,3 +703,48 @@ canvas {
 #mousePrompt[hidden], #lockStatus:empty { display:none }
 #lockAgain {font:italic 700 21px Barlow,sans-serif; color:var(--lime); text-transform:uppercase}
 #freeMouse {color:#bbd7ff;text-decoration:underline;padding:6px}
+
+/* Shared keyboard and media settings. Keep the active tab obvious even
+   when the graphics or voice selector has keyboard focus. */
+#settingsTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #52749c;
+  margin: 14px 0;
+}
+#settingsTabs button {
+  color: #b5cce8;
+  background: #102646;
+  padding: 10px 4px;
+  border-bottom: 3px solid transparent;
+  font: italic 700 clamp(17px, 2.6vh, 22px) Barlow, sans-serif;
+  text-transform: uppercase;
+}
+#settingsTabs button:hover { background: #1b3964; }
+#settingsTabs [aria-selected="true"] {
+  background: #163861;
+  border-color: #c3ff40;
+  color: #e3ff9a;
+}
+#mediaPanel h3 {
+  color: #94c5ff;
+  font: 700 17px Barlow, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin: 20px 0 4px;
+}
+#mediaPanel .gameOption, #mediaPanel .line {
+  margin: 0;
+  padding: 6px 0;
+  font: 700 clamp(16px,2.4vh,20px) Barlow,sans-serif;
+  border-bottom: 1px solid #55708d65;
+  text-transform: none;
+}
+#mediaPanel .gameOption select { max-width: 100%; }
+#mediaPanel input { accent-color: #c3ff40; }
+#mediaPanel input[type="range"] { margin-left:auto; width:48%; }
+#mediaPanel output { min-width: 46px; color:#c3ff40; text-align:right; }
+#mediaPanel input[type="checkbox"] { width:19px; height:19px; }
+#settings footer { justify-content: flex-end; }
+#settings #reset { margin-right:auto; }
+#audioPreview { margin-top:16px; }

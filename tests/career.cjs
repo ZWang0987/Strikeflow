@@ -198,7 +198,12 @@ for(const pos of POSITIONS){
   g.press('swap',0,1);g.press('keeper');g.press('lock');assert.equal(g.me,g.hero);
   g.press('up');step(g,15);assert.equal(g.wait,false);
   assert.equal(g.me,g.hero);assert.ok(Number.isFinite(g.liveGrade().rating));
+  g.press('jump');
+  assert.ok(g.hero.jumpV>0);
   g.preparePiece({kind:'free',team:0,x:0,z:5});
+  assert.equal(g.setPiece.time,25);
+  assert.equal(g.hero.jumpY,0);
+  assert.equal(g.hero.jumpV,0);
   assert.equal(g.me,g.hero);
   if(g.aiTakes()){g.pieceStep(20);assert.ok(!g.setPiece)}
 }

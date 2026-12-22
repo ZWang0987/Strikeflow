@@ -228,7 +228,32 @@ async function test() {
     assert.equal(state.setPiece?.kind, client.setPiece?.kind);
     assert.equal(state.red.me.id, client.me.id);
   }
+  // Verify the actual guest key edges and receive their authoritative
+  // results through the loopback relay. No public tunnel required.
+  state.setup(1);
+  const locked = state.red.me, mate = state.field[1][0];
+  state.place(locked,0,-6,Math.PI);
+  state.place(mate,0,0,Math.PI);
+  state.setBall(0,0,0.131);
+  state.take(mate);
+  mate.hold=1;
+  await edge('pass',true,1700);
+  await edge('pass',false,1710);
+  state.tick(.01);
+  assert.equal(state.shot?.receiver?.id, locked.id);
+  await edge('jump',true,1800);
+  await edge('jump',false,1810);
+  for(let i=0;i<12;i++)state.tick(.01);
+  await rulesFrame();
+  assert.ok(client.me.jumpY>0 && client.me.id===locked.id);
+  state.award('free',1,0,0);
+  state.restartPlay();
+  await rulesFrame();
+  assert.equal(client.setPiece.time,25);
+  state.setup(1);
   state.award('throw', 1, 78, 7);
+  await rulesFrame();
+  assert.equal(client.restart.time,5);
   state.restartPlay();
   await rulesFrame();
   assert.ok(client.control && client.setPiece.kind === 'throw');
@@ -236,6 +261,21 @@ async function test() {
   await edge('pass', false, 2400, -Math.PI / 2);
   await rulesFrame();
   assert.ok(client.ball.vx < 0 && client.ball.y > 1.9 && !client.setPiece);
+  // The guest sends actions, never physical codes. The host must reject
+  // an out-of-possession skill even if a turnover occurred in transit.
+  state.setup(1);
+  state.red.changeTo(state.owner);
+  for (const down of [true,false]) await edge('curlR',down,2410);
+  for (const down of [true,false]) await edge('dribble',down,2420);
+  await rulesFrame();
+  assert.equal(client.bend,1);
+  assert.equal(client.me.move.type,'step');
+  state.setup(0);
+  for (const down of [true,false]) await edge('dribble',down,2430);
+  assert.equal(state.red.me.move,null);
+  for (const down of [true,false]) await edge('tackle',down,2440);
+  await rulesFrame();
+  assert.equal(client.me.move.type,'poke');
   state.setup(0);
   state.phase = 'et2';
   state.clock = 0;
@@ -243,7 +283,7 @@ async function test() {
   await rulesFrame();
   assert.ok(client.me.keeper && client.pens.team === 0);
   await edge('left', true, 2500);
-  await edge('burst', true, 2510);
+  await edge('tackle', true, 2510);
   state.tick(0.01);
   await rulesFrame();
   assert.ok(client.me.dive > 0 && client.me.diveDir === -1);
@@ -261,7 +301,7 @@ async function test() {
   assert.equal(await cleanRx.read(enc), 'first');
   await assert.rejects(cleanRx.read(tampered));
   console.log(
-    'Relay passed: rejected invalid ticket, verified both sides, 99 players, encrypted guest controls and 73 ordered 11v11 frames with guest tactics, lock, switching, led keeper passes, throw-in and shootout dive, disconnect, replay and modification checks.'
+    'Relay passed: rejected invalid ticket, verified both sides, 99 players, encrypted guest controls and 78 ordered 11v11 frames with guest curls, dribbles, tackles, jumps, timers, locked calls, tactics, switching, led keeper passes, throw-in and shootout dive, disconnect, replay and modification checks.'
   );
 }
 test()

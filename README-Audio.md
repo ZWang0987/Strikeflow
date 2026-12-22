@@ -1,0 +1,10 @@
+# Strikeflow v43 — Audio
+
+Open **Settings → Sound & graphics** from the main menu or pause menu. Adjust master, pitch effects, crowd, music and commentary independently. Settings are stored locally. The home speaker button mutes everything. Browser audio starts after a click or key press.
+
+Stadium mode uses original synthesized ball impacts, grass steps, tackles, goal frame resonance, whistles, crowd beds and goal reactions. Crowd intensity rises near goal. Classic arcade restores the previous stylized effects for kicks and skills. Menu music is an original procedural electronic loop, not a licensed recording; it fades during matches. Commentary uses the browser's English speech synthesis voices, with optional captions. Choose an installed voice or automatic English. Voice availability and quality depend on the operating system; online voices may require internet. The game does not ship recorded commentary or real crowd recordings. Multiplayer audio is local and guest commentary is limited to available replicated events.
+
+Source: dist/audio.js, dist/main.js, dist/match.js, dist/duel.js. Rebuild using python build.py. No external audio assets or dependencies are needed.
+
+## v40: Broadcast and anime stadium anthem
+Constant play-by-play is the default. Commentary uses actual ball ownership, field position, possession changes, score and remaining time, with a short gap between completed utterances. Broadcast and Occasional settings increase that gap. Major goals and final whistles can interrupt; routine lines do not cut each other off. The original 148 BPM sports-anime-inspired instrumental is synthesized locally, with minor-key arpeggios, layered strings, bass, percussion and changing sections. Choose Classic electronic to restore the previous soundtrack. Music during matches is optional and quieter than menu music, with additional ducking during speech. No Blue Lock recordings or melodies are included. Voice quality depends on the browser and installed speech voices. Actual audio listening was not verified in this build.

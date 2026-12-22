@@ -39,7 +39,7 @@ const PLAYER_CATEGORIES = [
       ['finesse', 'Finesse', 'More bend, tighter finish toward your aim'],
       ['tec', 'TEC', 'Green and gold timing'],
     ],
-    traits: ['direct', 'predator', 'rocket', 'sniper', 'compass', 'outside'],
+    traits: ['header', 'direct', 'predator', 'rocket', 'sniper', 'compass', 'outside'],
   },
   {
     name: 'Passing',
@@ -123,7 +123,7 @@ const statHelp = {
     a => 'Attacking run factor ' + tuningPercent(a.runs) + ' of base'
   ],
   receiving: [
-    'A better receiver can meet a higher or more distant pass and cushion a hard delivery with less bounce away from the feet. A clean first touch also gives a brief shield against a challenge.',
+    'A better receiver can meet a higher or more distant pass and cushion a hard delivery with less bounce away from the feet. A clean first touch also gives a brief shield against a challenge. Jump height uses the higher of Pass receiving and Interception.',
     a => 'First-touch factor ' + tuningPercent(a.receive) + ' of base'
   ],
   positioning: [
@@ -139,7 +139,7 @@ const statHelp = {
     a => 'Maximum lead ' + a.leadLimit.toFixed(1) + ' m within pass range'
   ],
   interception: [
-    'Improves the read on an incoming ball and the range for cutting it out. AI defenders anticipate the carrier, close a lane earlier and spend less time waiting to commit to a challenge.',
+    'Improves the read on an incoming ball and the range for cutting it out. AI defenders anticipate the carrier, close a lane earlier and spend less time waiting to commit to a challenge. Jump height uses the higher of Interception and Pass receiving.',
     a => 'Read factor ' + tuningPercent(a.read) + ' · AI challenge delay ' + tuningPercent(1/a.read) + ' of base'
   ],
   keeping: [
@@ -165,6 +165,7 @@ const traitHelp = {
   outlet: 'Select an aerial pass to bring a more distant teammate into targeting range. The pitch limit still applies, so the biggest benefit is a diagonal switch on a large field. Ground pass range stays the same.',
   diver: 'At full stretch, base dive reach rises from ' + TUNE.saves.diving + ' m to ' + TUNE.saves.diver + ' m before goalkeeper scaling. Penalty dives also get extra reach. You still need to dive in the right direction.',
   velvet: 'After controlling a teammate’s pass you get an extra ' + Math.round(TUNE.feedback.velvet*1000) + ' ms of protection against tackles. Use that moment to turn or lay off the ball. Picking up a loose ball does not trigger it.',
+  header: 'Meet a lofted ball with your head during a jump to redirect it toward your aim. Header adds ' + tuningPercent(TUNE.aerial.headerBoost - 1) + ' speed after the normal limit, sending the ball farther on attack or defense.',
   direct: 'A first-time attempt or a shot within ' + TUNE.traits.directWindow + ' s of receiving gains ' + tuningPercent(TUNE.traits.directPower-1) + ' extra shot power. Taking another touch can use up the window. Normal timing still matters.',
   predator: 'Inside ' + TUNE.traits.predatorRange + ' m of the goal center the green window gains ' + Math.round(TUNE.traits.predatorTiming*1000) + ' ms on each end. TEC still sets the base timing and the width of gold.',
   outside: 'Adds ' + tuningPercent(TUNE.traits.curl-1) + ' to the shot bend factor and ' + tuningPercent(TUNE.traits.outside-1) + ' to aerial pass curl. Select a curve direction for the bonus to show. Straight line passes remain straight.',
@@ -179,7 +180,7 @@ const traitHelp = {
   sweeper: 'The AI keeper supports play farther from the line. They can claim a through ball across a wider and deeper area and rush out faster on a breakaway. A failed rush leaves more space behind.',
   chaser: 'The AI is more likely to become the primary pursuer. Within ' + TUNE.aiPlay.chaserRange + ' m it can also leave its mark to press the carrier alongside another teammate. This can open a passing lane behind it.',
   space: 'Adds ' + TUNE.traits.spaceRuns.toFixed(2) + ' to the AI run factor. The player looks for a passing lane, pushes higher in possession and times runs around the last defender. Poacher handles the burst after a lead pass.',
-  trap: 'Multiplies first-touch ability by ' + TUNE.traits.trap + '. The receiver can meet a pass sooner, control higher balls and take a softer touch on fast deliveries. An opponent can still win the race to the ball.',
+  trap: 'Multiplies first-touch ability by ' + TUNE.traits.trap + '. The receiver can meet a pass sooner, control higher balls and take a softer touch on fast deliveries. While jumping, the reach of your boots increases by ' + tuningPercent(TUNE.aerial.trapReach - 1) + ' for a midair trap.',
   wall: 'Adds ' + tuningPercent(TUNE.traits.wallReach-1) + ' to tackle reach and ' + tuningPercent(TUNE.traits.wallRead-1) + ' to interception reads. This helps block lanes and time challenges. Late contact still uses the player’s foul risk.',
   dribbler: 'Beat a standing challenge with a timed feint to stun the tackler for ' + TUNE.traits.dribblerStun + ' s. A successful rainbow over a marker stuns for ' + TUNE.traits.rainbowStun + ' s. The move must actually beat the defender.',
   perfect: 'Adds ' + TUNE.traits.perfectRange + ' to the range factor and reduces lead error to ' + tuningPercent(TUNE.traits.perfectError) + ' of its usual size. Pitch limits, pass direction and interceptions still apply.',

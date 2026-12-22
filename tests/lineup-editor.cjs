@@ -141,6 +141,72 @@ function client(storage={},host=false) {
   return {run,accept:p=>run('duel.accept('+JSON.stringify(p)+')'),
     take:()=>JSON.parse(run('JSON.stringify(packets.shift())'))};
 }
+// Exercise stock upgrades, two-way swaps, reload and reset using the actual menu.
+{
+  const old = {burst:'KeyE',curlR:'KeyR',swap:'KeyF',jump:'Space',guide:'KeyI'};
+  const prefs = {'strikeflow-v1':JSON.stringify({bindings:old})};
+  const first = client(prefs);
+  first.run(`
+    assert.equal(lookup('KeyI'),'guide');
+    assert.equal(lookup('KeyQ'),'curlL');
+    assert.equal(lookup('KeyE'),'curlR');
+    assert.equal(lookup('KeyR'),'tackle');
+    assert.equal(lookup('KeyF'),'jump');
+    assert.equal(lookup('Space'),'dribble');
+    assert.equal(lookup('Tab'),'swap');
+    act('controls');
+    const remap=(key,code)=>{
+      $('#bindings').children[Object.keys(defaults).indexOf(key)].children[0].click();
+      bind(code);
+    };
+    remap('dribble','KeyR');
+    remap('curlR','Mouse3');
+    remap('swap','KeyF');
+    assert.equal(lookup('Tab'),'jump');
+    assert.equal(lookup('Space'),'tackle');
+    assert.equal(lookup('KeyR'),'dribble');
+    assert.equal(lookup('Mouse3'),'curlR');
+  `);
+  client(prefs).run(`
+    assert.equal(lookup('KeyF'),'swap');
+    assert.equal(lookup('Tab'),'jump');
+    assert.equal(lookup('Space'),'tackle');
+    assert.equal(lookup('KeyR'),'dribble');
+    assert.equal(lookup('Mouse3'),'curlR');
+    act('controls');$('#reset').click();
+    assert.deepEqual(bindings,defaults);
+  `);
+  // Migrate v42 stock keys once. Rebinding to the old pair must persist.
+  const v42={'strikeflow-v1':JSON.stringify({bindings:{jump:'Space',dribble:'KeyF',tackle:'KeyR',guide:'KeyI'}})};
+  client(v42).run(`
+    assert.equal(lookup('KeyF'),'jump');
+    assert.equal(lookup('Space'),'dribble');
+    assert.equal(lookup('KeyI'),'guide');
+    act('controls');listening='jump';bind('Space');
+  `);
+  client(v42).run(`
+    assert.equal(lookup('Space'),'jump');
+    assert.equal(lookup('KeyF'),'dribble');
+    assert.equal(lookup('KeyI'),'guide');
+  `);
+  for (const [jump,dribble] of [['KeyJ','KeyF'],['Space','Mouse4'],['KeyU','KeyI']]) {
+    const custom=client({'strikeflow-v1':JSON.stringify({bindings:{jump,dribble,tackle:'KeyR'}})});
+    assert.equal(custom.run('bindings.jump'),jump);
+    assert.equal(custom.run('bindings.dribble'),dribble);
+  }
+  for (const prior of [
+    {burst:'Space',curlR:'KeyE',reset:'KeyR',swap:'KeyF'},
+    {...old,burst:'KeyV',swap:'KeyZ',curlR:'KeyJ'},
+    {...old,guide:'Tab'}
+  ]) {
+    const c=client({'strikeflow-v1':JSON.stringify({bindings:prior})});
+    c.run('assert.equal(new Set(Object.values(bindings)).size,Object.keys(defaults).length)');
+    if (!prior.jump) c.run('assert.deepEqual(bindings, defaults)');
+    if (prior.burst==='KeyV') c.run("assert.equal(lookup('KeyV'),'dribble');assert.equal(lookup('KeyZ'),'swap');assert.equal(lookup('KeyJ'),'curlR')");
+    if (prior.guide==='Tab') c.run("assert.equal(lookup('Tab'),'guide')");
+  }
+  console.log('Control upgrades, independent rebinding, reload and reset passed.');
+}
 const pool = Array.from({length:36},(_,i)=>({name:'Test'+(i+1),num:i+1,skin:1,hair:0,boots:1,
   main:['ST','LW','CM','CB','GK','LB','RB'][i%7],subs:['CDM'],traits:i%3?[]:['adaptability'],
   ratings:{dribble:70,tec:80,strength:90,finesse:90,speed:60+i}}));
@@ -279,7 +345,7 @@ async function onlineEditing(players=pool,transfer=async (_blueToRed,packet)=>pa
   await send(red,blue,choice);
   await refresh();
   for (const seat of [blue,red]) seat.run("assert.equal(game.setPiece.taker.slot,9);assert.equal(game.owner,game.setPiece.taker)");
-  red.run("press('KeyF',3050)");
+  red.run("press('Tab',3050)");
   await send(red,blue);
   await refresh();
   red.run("assert.equal(game.me.slot,0)");

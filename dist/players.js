@@ -606,12 +606,12 @@ function createPlayerEditor() {
     $('#fitPreview').textContent = flexible ? 'All positions  ·  ' + base + ' OVR' :
       'Overall by position   ·   Main ' + base + '   /   Secondary ' + scaled(SECONDARY_FIT) +
       '   /   Other ' + scaled(OTHER_FIT);
-    const key = input.label('burst');
+    const key = input.label('dribble');
     $('#moveHint').textContent =
       'All ' + Object.keys(MOVES).length + ' moves work in every slot. Use ' +
       key +
       ' in possession. Hold for ' + TUNE.skills.holdTime + ' s or double-tap within ' +
-      TUNE.skills.doubleTapMs / 1000 + ' s. On defense, tap to tackle or sprint to slide.';
+      TUNE.skills.doubleTapMs / 1000 + ' s. On defense, press ' + input.label('tackle') + ' to tackle or use it while sprinting to slide.';
     for (const el of $$('[data-move]')) {
       el.value = draft.moves[el.dataset.move];
       if (el.dataset.move === 'hold') el.parentNode.firstChild.textContent = 'Hold ' + key;

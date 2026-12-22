@@ -157,7 +157,7 @@ const PitchPlayers = (() => {
       const b=g.ball,[bx,by,bz]=view.relative(b.x,b.y,b.z);
       gl.uniform4f(U.ball,bx,-by,bz,Math.max(BALL,4.5*view.unit*bz/focal));
       for(const p of g.players){
-        const f=view.project(p.x,0,p.z),s=f.s;
+        const f=view.project(p.x,p.jumpY || 0,p.z),s=f.s;
         if(f.d<1.1||f.x< -2*s||f.x>w+2*s||f.y< -s||f.y>h+2.55*s)continue;
         const high=view.quality==='high',fast=view.fastMode;
         const level=(!fast&&s>(high?79:127))?3:(p===g.me||s>(fast?79:44))?2:
@@ -179,7 +179,7 @@ const PitchPlayers = (() => {
             matrix[k++]=i===3?1:0;
           }
         }
-        const [x,y,z]=view.relative(p.x,0,p.z);
+        const [x,y,z]=view.relative(p.x,p.jumpY || 0,p.z);
         gl.uniform3f(U.foot,x,-y,z);gl.uniform1f(U.height,pose.stature);
         gl.uniform1f(U.enlarge,Math.max(1,(p===g.me?23:14)*view.unit/(1.8*s)));
         gl.uniformMatrix4fv(U['bone[0]'],false,matrix);

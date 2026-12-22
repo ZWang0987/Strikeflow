@@ -35,7 +35,7 @@ for (const size of [1,3,5]) for (const side of [0,1]) {
   g.last = g.field[1-side][0];
   g.ball.z = -face(side)*(L+1);
   g.out(true);
-  step(g,130);
+  step(g, 100 * TUNE.restarts.outPause + 25);
   assert.equal(g.owner,k);
   checkOutfield();
   receiveFrame(client, JSON.parse(JSON.stringify(snapshot(g,1))));
@@ -47,7 +47,7 @@ for (const size of [1,3,5]) for (const side of [0,1]) {
   g.restartPlay();
   assert.equal(g.setPiece.keeper,k);
   assert.equal(pad.me,original);
-  pad.press('burst');
+  pad.press('tackle');
   assert.ok(!k.dive);
   g.setPiece.age = 1;
   Object.assign(g.ball,{x:1.3,z:k.z+face(side)*3,vx:0,vz:-face(side)*25});

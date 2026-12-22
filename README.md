@@ -19,7 +19,7 @@ Over winter break, I kept thinking about how much fun it would be to actually pl
 2. Open **Play-Strikeflow.html** in a desktop browser with a mouse and keyboard. Solo play works offline without installing anything.
 3. Choose **Play match** for a game against the CPU. Pick **1v1**, **3v3**, **5v5** or **11v11**, set the difficulty and click **Kick off**. Unfilled positions get players rated 50 across the board.
 
-**Want to try the shooting first?** Open **Training → Free play**, choose **1v1** and pick a goalkeeper. Aim with the mouse, hold the left button and release in the green zone. Hit the gold center for a faster shot along the same path. Press **R** to try again.
+**Want to try the shooting first?** Open **Training → Free play**, choose **1v1** and pick a goalkeeper. Aim with the mouse, hold the left button and release in the green zone. Hit the gold center for a faster shot along the same path. Press **B** to try again.
 
 **Want the included players?** Go to **My players → Import** and select [Master-Roster.json](Master-Roster.json) from the extracted folder. It contains 57 players. Saves live in your browser, so use **My players → Export** before switching computers or replacing your game folder.
 
@@ -80,18 +80,34 @@ For a match without bidding, choose **Classic**. Both modes support the same con
 | **W A S D** · **Shift** | Move relative to the camera. Hold Shift to sprint. |
 | **Mouse** · **Wheel** | Aim and look around. Scroll to zoom. |
 | **Left mouse** | Hold to charge a shot, then release to kick. |
-| **Right mouse** | Tap for a ground pass. Hold to lock a receiver, move the mouse to lead them and release to pass. |
+| **Right mouse** | Off the ball, request a pass from a teammate. In possession, tap for a ground pass. Hold to lock a receiver, move the mouse to lead them and release to pass. |
 | **Q / E** · **X** | Toggle left or right curl. Tap the same key to clear it. X switches between curve and straight power mode. |
-| **Space** | Dribble in possession, poke on defense or dive as keeper. Sprint and press Space to slide tackle. |
+| **F** | Jump. Aim with the mouse for a header or meet the ball with your boots to trap it. |
+| **R** | Tackle or dive as the goalkeeper. Sprint and press R to slide tackle. |
+| **Space** | Dribble with the ball. Hold for your fourth skill. |
 | **Double Space** | Perform your combo skill, a rainbow flick by default. |
-| **F / G / L** | Switch to the marked outfielder, control the keeper in 11v11 or toggle player lock. |
+| **Tab / G / L** | Switch to the marked outfielder, control the keeper in 11v11 or toggle player lock. |
 | **Esc** | Pause and release the mouse. |
 
-Open **Controls** to change bindings, mouse sensitivity or graphics quality. Expand the full controls below for lob passes, set pieces and training shortcuts.
+Open **Settings → Controls** to rebind actions and adjust mouse sensitivity. **Settings → Sound & graphics** contains graphics quality, volume, music, commentary, captions and voices. Both tabs are available from the main menu and while paused.
+
+### Changes in v43
+
+**Space dribbles and F jumps.** Tap, hold and double-tap Space for your equipped moves. R still tackles and Tab switches players. The v42 default pair updates automatically. If you customized either control, your layout is preserved. You can change each binding or choose **Reset controls** in **Settings → Controls**.
+
+**AI players prioritize defensive headers.** They stay grounded for routine passes and leave teammates’ shots alone. They are most likely to jump when a ball is headed into their own goal. On attack, only the intended receiver of a high cross close to goal may attempt a header. Your own jumps, headers and traps still work anywhere on the pitch.
+
+### Aerial play and restarts
+
+- **Aerial play** works in live matches and training. Press **F** shortly before a cross reaches you. Aim the camera where you want a header to go. A ball that meets your airborne boots settles at your feet. Missing both zones lets the ball go through. A second jump is available 0.36 seconds after landing.
+- **Jump height** uses the higher of Interception and Pass receiving after position adjustments. The default rise is 0.32 m at 0, 0.51 m at 50, 0.70 m at 100 and 1.08 m at 200. The **Trap** trait extends the boot contact area by 18% in each direction. **Header** increases outgoing header speed by 25% for extra distance. Both traits are optional in My players and available in Career growth.
+- **Locked play** works across Career, regular matches and multiplayer. Press **L** to toggle lock in team matches. Tap **RMB** when an AI teammate has the ball or is about to receive it. The teammate prioritizes your request for two seconds if you are onside and within reach. In possession, RMB still passes normally.
+- **Restarts** show a 25-second deadline for direct and indirect free kicks, including taker selection. The match clock stops for five seconds after a ball goes out and before each extra-time half.
+- [Edit jump, contact and trait values](README-Tuning.md#aerial-play) or [change restart timers](README-Tuning.md#restarts-and-penalties) in **dist/tuning.js**. After editing, run **python build.py** and reopen the game.
 
 ## Manuals
 
-[My Career](README-Career.md) · [Draft and bidding](README-Draft.md) · [Hosting and terminal commands](README-Hosting.md) · [Gameplay and AI tuning](README-Tuning.md)
+[Sound and music](README-Audio.md) · [My Career](README-Career.md) · [Draft and bidding](README-Draft.md) · [Hosting and terminal commands](README-Hosting.md) · [Gameplay and AI tuning](README-Tuning.md)
 
 Choose a topic to expand it.
 
@@ -105,24 +121,26 @@ Choose a topic to expand it.
 | WASD | Move relative to the camera. W follows the horizontal direction of your view. |
 | Mouse / wheel | Look and aim / zoom. Move the mouse up for more lift. |
 | Left mouse | Hold to charge. Release in green for accuracy or in the gold center for extra speed along the same path. Late shots scatter. |
-| Right mouse | Tap for ground. Hold to lock a receiver, move the mouse to lead and release to pass. Auto loft after 0.30 s. |
+| Right mouse | When locked, request a pass from a teammate. In possession, tap for ground. Hold to lock a receiver, move the mouse to lead and release to pass. Auto loft after 0.30 s. |
 | Wheel during pass lock | Down forces a ground pass. Up forces a lob. |
 | X | Toggle curve and power for both shooting and passing. |
 | Q / E | Toggle left / right curl for shots, passes and lobs. Repeat to clear. |
 | Shift | Sprint. |
-| Space | Tap for the standing, moving or sprinting skill. On defense, poke or sprint to slide. In goal, dive. |
+| F | Jump for a header or foot trap. You can jump in possession, in attack and on defense. |
+| R | Tap to tackle. Press while sprinting to slide. In goal, dive. |
+| Space | Tap for the standing, moving or sprinting dribble. |
 | Hold Space | Fourth skill, a drag back by default. |
 | Double Space | Combo skill, a rainbow flick by default. |
-| F | Switch to the marked outfielder, including while locked. Cycle eligible takers during free kicks and penalties. |
+| Tab | Switch to the marked outfielder, including while locked. Cycle eligible takers during free kicks and penalties. |
 | 1–9, 0 | Pick an outfielder from the taker panel before charging. Zero picks slot ten. |
 | G | Switch between your keeper and the outfield in 11v11. |
 | L | Toggle player lock. Right mouse calls for a pass from a teammate. |
 | T | Cycle Balanced, Attacking and Defending in 3v3, 5v5 and 11v11. |
 | C | Recenter the camera. |
-| H / R | Toggle hints / reset training. |
+| H / B | Toggle hints / reset training. |
 | Escape | Pause and release the cursor. |
 
-Open **Controls** to remap actions or change sensitivity. If a browser reserves a key combination, tap the mode key separately or remap it.
+Open **Settings → Controls** to remap actions or change sensitivity. If a browser reserves a key combination, tap the mode key separately or remap it.
 
 ### Camera
 
@@ -148,9 +166,9 @@ Open **Training**, choose a pitch size and select the **GK** card before you sta
 | Free play | Opposing CPU keeper | Shoot, follow rebounds or combine with your teammates. Pick 1v1 to work alone against the keeper. Smaller pitches start you closer to the narrower goal. |
 | Dribble 1v1 | Opposing CPU keeper | Beat the defender, then finish. Choose the defender on the CPU tab. |
 | Tackle 1v1 | Your CPU keeper | Close down the striker with cover behind you. |
-| Play GK | You | Pick the keeper and CPU striker separately. Move to start. Read the striker's windup, move with **A/D** and tap **Space** to dive. Shots repeat from different angles. Rookie gives you more time. |
+| Play GK | You | Pick the keeper and CPU striker separately. Move to start. Read the striker's windup, move with **A/D** and tap **R** to dive. Shots repeat from different angles. Rookie gives you more time. |
 
-Press **R** for another attempt without clearing the session totals. **Pause → Restart** clears the totals. In Play GK the purple meter shows when you can dive again. In the other drills, **Open goal** temporarily removes the keeper without deleting your choice. The counters track shot attempts, keeper stops and goals separately. A keeper can stop a dribble or collect a pass without a shot being taken.
+Press **B** for another attempt without clearing the session totals. **Pause → Restart** clears the totals. In Play GK the purple meter shows when you can dive again. In the other drills, **Open goal** temporarily removes the keeper without deleting your choice. The counters track shot attempts, keeper stops and goals separately. A keeper can stop a dribble or collect a pass without a shot being taken.
 
 ### Shot timing
 
@@ -170,9 +188,9 @@ The shaded circle shows the possible error around the requested point in metres.
 ### Switching and tackling
 
 - Tap **Q** or **E** for left or right curl. Tap the same key again for a normal kick. The choice lasts across possessions and restarts in this match. **X** switches to straight power shots and line passes. Switching back restores the selected curl.
-- Aim at an outfield teammate. **F** takes control of the player with a small gold chevron beneath their name. The cyan ring still indicates the assisted pass target. Turn the camera if nobody is highlighted. You can switch before kickoff, while attacking or while defending.
-- **L** locks you to your current player during passes, turnovers and goals. Set pieces temporarily give you the taker or, in 11v11, the defending keeper. **F** moves the lock deliberately. In 11v11 you can also use **G**. Tap **L** again to restore automatic switching. When a teammate has the ball, tap **right mouse** to request a pass. The AI can decline a blocked or distant pass.
-- For a slide tackle, move and press **Shift + Space**. The wait between slides is 3.4 to 4.2 seconds depending on stamina. **Quick Slide** cuts that to 1.7 to 2.1 seconds. Each slide still costs 15% stamina. Release Shift to poke after the shorter 1.18-second recovery. The HUD displays the recovery time for the selected action.
+- Aim at an outfield teammate. **Tab** takes control of the player with a small gold chevron beneath their name. The cyan ring still indicates the assisted pass target. Turn the camera if nobody is highlighted. You can switch before kickoff, while attacking or while defending.
+- **L** locks you to your current player during passes, turnovers and goals. Set pieces temporarily give you the taker or, in 11v11, the defending keeper. **Tab** moves the lock deliberately. In 11v11 you can also use **G**. Tap **L** again to restore automatic switching. When a teammate has the ball, tap **right mouse** to request a pass. When locked, stay onside and in passing range. A defender can intercept a requested pass.
+- For a slide tackle, move and press **Shift + R**. The wait between slides is 3.4 to 4.2 seconds depending on stamina. **Quick Slide** cuts that to 1.7 to 2.1 seconds. Each slide still costs 15% stamina. Release Shift to poke after the shorter 1.18-second recovery. The HUD displays the recovery time for the selected action.
 
 ### CPU defense
 
@@ -186,7 +204,7 @@ The shaded circle shows the possible error around the requested point in metres.
 
 Higher Defense makes a CPU player more willing to challenge and more likely to get a clean touch. A slide from directly behind a shielding runner is blocked. Watch for the defender to run around your shoulder instead. If a teammate has already committed, the next CPU player gives them space. Tight touches protect the ball, while a heavy touch or a long sprint gives the defender an opening.
 
-**Adjust the balance** in [README-Tuning.md](README-Tuning.md#cpu-tackle-decisions). The settings apply to the host simulation. Use v38 on both computers.
+**Adjust the balance** in [README-Tuning.md](README-Tuning.md#cpu-tackle-decisions). The settings apply to the host simulation. Use v43 on both computers.
 
 </details>
 
@@ -204,7 +222,7 @@ Aim at a teammate and hold **right mouse** to see the offside line. An amber rin
 
 ### Restarts
 
-The clock pauses during the whistle and setup. Aim with the mouse. The camera lines up once, then you can turn it. During the ten-second countdown the game gives you the taker, even with player lock on. Control returns to a locked player after the play. If you leave a restart idle, the AI takes it. AI keepers take goal kicks automatically in the three smaller formats.
+The clock pauses during the whistle and setup. Aim with the mouse. The camera lines up once, then you can turn it. Direct and indirect free kicks have 25 seconds from placement. Switching takers keeps the original deadline. Other human set pieces retain their ten-second clock. AI players can take the kick early. In team play, control returns to the locked player after the kick. My Career solo keeps you on your pro throughout. If you leave a restart idle, the AI takes it. AI keepers take goal kicks automatically in the three smaller formats.
 
 | Decision | What to do |
 | --- | --- |
@@ -212,7 +230,7 @@ The clock pauses during the whistle and setup. Aim with the mouse. The camera li
 | Corner | A defender who puts the ball over their own end line concedes a corner. Tap **right mouse** to play short, hold to cross, or use **left mouse** to shoot. A lofted corner has the extra reach needed to cross the large pitch. |
 | Direct free kick | A tackle through the carrier's legs before reaching the ball can draw a foul. Pass with **right mouse** or hold and release **left mouse** to shoot. Use your normal curve, power and timing controls around the wall. |
 | Indirect free kick | Offside and a second touch by a restart taker give the other team an indirect kick. Pass to a teammate. A throw or indirect kick entering the opposing net untouched gives a goal kick. In 1v1 you may recover your own restart. |
-| Penalty | A foul inside the defending box gives a penalty. Aim, hold **left mouse** and release in the green zone. In 11v11, use **A/D** to move along the goal line and **Space** to dive once toward that side. In smaller matches your AI keeper defends the penalty. |
+| Penalty | A foul inside the defending box gives a penalty. Aim, hold **left mouse** and release in the green zone. In 11v11, use **A/D** to move along the goal line and **R** to dive once toward that side. In smaller matches your AI keeper defends the penalty. |
 
 These are the default controls. The prompts follow your bindings. The game models ball-first versus body-first tackles and does not issue cards.
 
@@ -228,8 +246,8 @@ The goal openings are now 4.4 × 2.15 m in 1v1, 6.2 × 2.47 m in 3v3, 7 × 2.62 
 - In 11v11, Auto gives you the keeper on a save or goal kick. Point the camera at a teammate. Check their name and distance under the score and the cyan ring at their feet. The gold chevron is for switching.
 - Tap **right mouse** for a ground pass or hold for at least 0.3 seconds to loft it. **Q/E** apply curl. In straight mode **X**, the ball follows your aim. Use **left mouse** to clear. Auto follows your pass back into the field.
 - Solo play gives you time to aim. In multiplayer, a 10-second countdown ends with a pass using the current aim.
-- In 11v11, **G** switches between the goalkeeper and an outfielder. Use **WASD** inside the penalty area. Tap **Space** to dive toward your movement side or toward the ball if standing still. The keeper catches balls within reach.
-- **L** keeps you on the selected player. If locked to an outfielder, the AI handles saves and distribution. If locked to the keeper, you stay in goal after the pass. Open **Controls** to remap the keys.
+- In 11v11, **G** switches between the goalkeeper and an outfielder. Use **WASD** inside the penalty area. Tap **R** to dive toward your movement side or toward the ball if standing still. The keeper catches balls within reach.
+- **L** keeps you on the selected player. If locked to an outfielder, the AI handles saves and distribution. If locked to the keeper, you stay in goal after the pass. Open **Settings → Controls** to remap the keys.
 
 </details>
 
@@ -291,7 +309,7 @@ If file linking is unavailable, **Open in download mode** reads your master and 
 
 ### Stats and traits by category
 
-All 17 ratings and 34 traits appear in the same order in the editor and viewer. A tactical trait guides the AI while it controls the player. The viewer only lists traits the player has equipped.
+All 17 ratings and 35 traits appear in the same order in the editor and viewer. A tactical trait guides the AI while it controls the player. The viewer only lists traits the player has equipped.
 
 #### Positioning & runs
 
@@ -325,7 +343,7 @@ All 17 ratings and 34 traits appear in the same order in the editor and viewer. 
 | Dribbler | A successful feint leaves the tackler stunned for longer. |
 | Press resistant | Keeps the ball closer and recovers faster from feints. |
 | Effortless Dribbler | All offensive dribbles cost half as much stamina. |
-| Trap | Meets incoming passes sooner and cushions high or fast deliveries. |
+| Trap | Cushions incoming passes and increases the reach of a jumping foot trap by 18%. |
 | Velvet touch | Briefly shields the ball after controlling a teammate’s pass. |
 
 #### Shooting
@@ -334,6 +352,7 @@ All 17 ratings and 34 traits appear in the same order in the editor and viewer. 
 
 | Trait | Effect |
 | --- | --- |
+| Header | Redirects a ball that meets your head in midair with 25% more speed. |
 | Direct strike | Hit a first-time shot or shoot within 0.7 s of receiving for a faster strike. |
 | Predator focus | Inside 19 m, the green release window opens earlier and closes later. |
 | Rising drive | Power shots travel faster and keep their pace a little longer. |
@@ -401,11 +420,11 @@ Open **Play match** and click any starting position to edit the whole team in on
 - **Move or swap.** Drag a starter onto another position, or select a starter, press **Move / Swap** and choose the destination. Two occupied spots trade players. **Undo** reverses a pick, swap, formation change or **Best fit**.
 - **Try a formation in 11v11.** Changing formation inside the editor keeps your goalkeeper and rearranges the same outfield players by role, side and position fit. The highlighted player follows the move. **Best fit** can instead choose a new team from the roster.
 - **Save once in solo play.** **Apply lineup** saves all changes to the final formation, replacing any lineup already saved for that formation. Other formations keep their saved teams. **Cancel** or Escape discards the draft. To load a different saved lineup, use the formation menu on the match setup screen. In 1v1, selecting a player still takes one click.
-- **Play online.** Both players should use v38. Red confirms with **Ready** and can choose **Edit lineup** before kickoff. After a change Red must confirm again. Blue can keep editing until **Kick off**. Online picks stay in the room and leave solo saves untouched.
+- **Play online.** Both players should use v43. Red confirms with **Ready** and can choose **Edit lineup** before kickoff. After a change Red must confirm again. Blue can keep editing until **Kick off**. Online picks stay in the room and leave solo saves untouched.
 
 ### Tactics
 
-In **Play match**, pick a mentality for your team. Select **CPU team** to set your opponent’s formation and mentality independently. In multiplayer each coach controls their own side. Press **T** during play to cycle through the three mentalities. The lower-right display shows the current choice. Remap it under **Controls → Cycle mentality**.
+In **Play match**, pick a mentality for your team. Select **CPU team** to set your opponent’s formation and mentality independently. In multiplayer each coach controls their own side. Press **T** during play to cycle through the three mentalities. The lower-right display shows the current choice. Remap it under **Settings → Controls → Cycle mentality**.
 
 | Mentality | How teammates play |
 | --- | --- |
@@ -435,7 +454,7 @@ Mentality is available in 3v3, 5v5 and 11v11. Only 11v11 has a formation selecto
 
 - **Play match → Match length** offers 1 through 10 minutes, then 12, 15, 20, 25, 30, 45, 60 and 90 minutes. The default is three minutes. All sizes including 1v1 use the clock. A shot already in flight can finish at the whistle. Training stays untimed.
 - In **Multiplayer**, Blue sets the starting length. Both players can change it during lineup selection. Changing it cancels any previous Ready confirmation. Red confirms the displayed length with **Ready** and Blue starts with **Kick off**.
-- **Controls → Graphics** defaults to **Auto**. Sustained slow frames reduce rendering resolution and distant detail. Select **Performance** to start in that mode, especially on laptops and in 11v11. **High detail** keeps full player detail. Each device can choose independently.
+- **Settings → Sound & graphics → Graphics** defaults to **Auto**. Sustained slow frames reduce rendering resolution and distant detail. Select **Performance** to start in that mode, especially on laptops and in 11v11. **High detail** keeps full player detail. Each device can choose independently.
 - Guest movement is smoothed between updates. When the network backs up, the game skips stale position updates and keeps input events. Network delay can still cause late reactions.
 
 ### Direct play and same-computer testing
@@ -535,7 +554,7 @@ Run the following from the extracted folder with Node.js 22.4+ and Python 3.10+.
 - `node tests/career.cjs` checks profile editing, roster placement, mid-match simulation, all positions, XP, transfers and a full 21-season career.
 - `node tests/draft.cjs` checks two-player auctions through kickoff. Run `python -B tests/draft_rules.py` for the server rules and open `tests/draft-ui.html` for a browser click test.
 - `node tests/tuning.cjs` checks edited values and tries temporary changes to movement, shooting, passing and camera behavior. The remaining regression tests assume the shipped defaults.
-- `node tests/run.cjs` checks the model meshes, joint transforms, camera rotation, keeper dives, keeper selection across drills and sizes, repeated training shots, glancing and direct frame hits, parries, first touches, appearance round-trips, whole-body offside, run timing, restarts, tackles, extra time, shootouts on both clients, the solo CPU lineup, all eight formations, independent mentalities, all 90 move assignments, Quick Slide timing, saves, goal kicks, keeper passing on both teams, roster filtering and swaps, speed independence, curve shape, traits, gameplay, timers, score synchronization, camera views, drawing work and guest motion.
+- `node tests/run.cjs` checks jumping, headers, traps, locked passing, restart countdowns, the model meshes, joint transforms, camera rotation, keeper dives, keeper selection across drills and sizes, repeated training shots, glancing and direct frame hits, parries, first touches, appearance round-trips, whole-body offside, run timing, restarts, tackles, extra time, shootouts on both clients, the solo CPU lineup, all eight formations, independent mentalities, all 90 move assignments, Quick Slide timing, saves, goal kicks, keeper passing on both teams, roster filtering and swaps, speed independence, curve shape, traits, gameplay, timers, score synchronization, camera views, drawing work and guest motion.
 - `tests/aiTackles.js` runs with the main suite. It checks 11 roles at four Defense ratings, both kinds of tackle, cooldowns, position adjustments, one decision per contact and manual inputs on both multiplayer seats.
 - `node tests/defense-benchmark.cjs` compares the same 240 scripted Pro encounters for each of nine position and Defense combinations. Run it with an optional path to an older extracted game folder to compare builds.
 - `tests/aiShooting.js` tests open runs, defender coverage, shooting angles, tactical settings and long-range decisions.
@@ -559,3 +578,6 @@ For browsers with strict local-file storage policies, you can optionally serve t
 The stadium artwork, logo, icon and fonts are in **dist**. The two Barlow Condensed fonts are distributed with the SIL Open Font License in **dist/barlow-license.txt**. Keep the license with the fonts. The standalone file also embeds that license.
 
 The optional relay bundles the Python sources for [websockets 16.0](https://pypi.org/project/websockets/16.0/) with its license at **relay/vendor/LICENSE-websockets.txt**. Python and cloudflared are separate installations.
+
+## Audio
+See [README-Audio.md](README-Audio.md) for stadium effects, music, commentary and volume settings.

@@ -238,11 +238,19 @@ console.log('Whole-body offside, involvement, exemptions, fouls and restarts pas
   step(g);
   assert.equal(g.phase, 'et1');
   assert.equal(g.clock, g.duration / 6);
+  assert.equal(g.restart.kind, 'extraTime');
+  step(g, 100 * TUNE.restarts.extraPause);
+  assert.equal(g.clock, g.duration / 6);
+  assert.equal(g.restart, null);
   g.score[0]++;
   g.clock = 0;
   step(g);
   assert.equal(g.phase, 'et2');
   assert.equal(g.clock, g.duration / 6);
+  assert.equal(g.restart.kind, 'extraTime');
+  step(g, 100 * TUNE.restarts.extraPause);
+  assert.equal(g.clock, g.duration / 6);
+  assert.equal(g.restart, null);
   assert.ok(!g.done && g.owner.team === 0);
   g.clock = 0;
   step(g);
@@ -296,6 +304,12 @@ for (const n of [1, 3, 5, 11]) {
     step(g);
     sync();
     assert.equal(g.phase, phase);
+    if (phase !== 'shootout') {
+      assert.equal(client.restart.kind, 'extraTime');
+      step(g, 100 * TUNE.restarts.extraPause);
+      sync();
+      assert.ok(!client.restart);
+    }
   }
   const bad = snapshot(g, seq + 1);
   assert.throws(() => receiveFrame(client, {...bad, phase:'overtime'}));
@@ -345,7 +359,7 @@ for (const n of [1, 3, 5, 11]) {
   g.pens.team = 1;
   g.nextPenalty();
   input.held.add('left');
-  g.press('burst');
+  g.press('tackle');
   step(g, 10);
   assert.ok(g.me.x < 0 && g.me.dive > 0);
 }

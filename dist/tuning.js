@@ -12,7 +12,7 @@
 
 // STRIKEFLOW • Edit this file, save and run python build.py to refresh the standalone game.
 // See README-Tuning.md for units, worked examples and a reference to every section.
-// The values below are the v32 defaults. Keep property names and punctuation intact.
+// The values below are the v41 defaults. Keep property names and punctuation intact.
 // Times use seconds unless marked ms. Lengths use metres, angles use radians.
 // ── Quick fixes   /   Search these names ──
 // Stronger shots → SHOT_SPEED_MULTIPLIER. Bigger gold window → PERFECT_SHOT_WINDOW_MS. More curl
@@ -894,12 +894,49 @@ const TUNE = {
   },
 
   // Restarts and penalties
+  // ── Aerial play   /   Jumping, heading and trapping   [TUNE.aerial] ──
+  // Distances in metres, times in seconds. Both teams use the higher effective
+  // rating after positional penalties. Leave gravity positive and max >= min.
+  aerial: {
+    minHeight: 0.32,           // Vertical rise at 0 Interception and Receiving
+    maxHeight: 1.08,           // Rise at 200 in either stat. 100 reaches halfway.
+    gravity: 10.5,             // Higher values shorten air time at the same peak (m/s²)
+    recovery: 0.36,            // Delay from landing until the next jump
+    headHeight: 1.72,          // Head centre above feet. Cosmetic builds stay fair.
+    minContact: 0.055,         // Rise needed to count a touch as airborne
+    nodTime: 0.22,             // Follow-through animation after contact (s)
+    headRadius: 0.36,          // Horizontal head contact tolerance including ball
+    headWindow: 0.25,          // Vertical head tolerance above or below centre
+    footHeight: 0.15,          // Boot centre relative to the airborne player
+    footRadius: 0.48,          // Horizontal reach for a two-foot catch
+    footWindow: 0.23,          // Vertical separation allowed for a trap
+    trapReach: 1.18,           // Trap trait multiplier for both boot tolerances
+    headerBase: 9,             // Pace added by the nod (m/s)
+    headerCarry: 0.42,         // Fraction of incoming speed redirected
+    headerLimit: 19,           // Maximum speed before the Header trait (m/s)
+    headerBoost: 1.25,         // Header trait speed multiplier. 1 disables the bonus.
+    headerLift: 0.12,          // Outgoing elevation in radians
+    aiLead: 0.20,              // Earliest time to a predicted AI contact (s)
+    aiRadius: 0.52,            // Maximum predicted horizontal miss for takeoff (m)
+    // One decision per team per delivery, only after a reachable header is
+    // predicted. Probabilities run from 0 (never) to 1 (always attempt).
+    aiIntercept: 0.28,         // Opponent pass outside the defending box
+    aiBoxClear: 0.70,          // Opponent pass inside the defending box
+    aiGoalBlock: 0.95,         // Flight forecast to cross inside the team's goal
+    aiFinish: 0.08,            // Intended recipient of a close attacking cross
+    aiFinishRange: 9,          // Max distance from goal centre for that finish (m)
+    callTime: 2,               // Time a teammate remembers a pass request
+  },
+
   // ── 22   /   Set pieces    [TUNE.restarts] ──
   // Keep playerTime long enough to select a taker and charge. CPU waits are separate. Wall count
   // is a whole number. Penalty handling here is separate from the open-play save settings.
   // See match.js • preparePiece, autoPiece, guardPenalty, penaltyStep.
   restarts: {
-    pause: 1.05,                // Pause before placing a set piece
+    pause: 1.05,                // Whistle to placement for a foul or offside
+    outPause: 2.5,                // Ball out to throw, corner, goal kick or practice reset
+    extraPause: 5,              // Before each extra-time period, match clock frozen
+    freeTime: 25,               // Direct and indirect free-kick deadline for every taker
     cornerInset: 0.55,          // Corner distance from each boundary (m)
     wallRange: 35,              // Set up a wall within this distance of goal (m)
     wallPlayers: 3,             // Maximum number of defenders in the wall
@@ -910,7 +947,7 @@ const TUNE = {
     // ── Restart timers ──
     // Times are in seconds. Penalty jitter adds variation to the CPU delay. Switching takers
     // preserves the existing clock.
-    playerTime: 10,             // Time to take a restart under human control
+    playerTime: 10,             // Time for human corners, throws and penalties
     aiTime: 1.12,               // CPU restart delay
     penaltyWait: 1.95,          // CPU penalty delay
     penaltyJitter: 0.74,        // Random extra CPU penalty delay
@@ -1307,17 +1344,19 @@ const defaults = {
   curlL: 'KeyQ',
   curlR: 'KeyE',
   // ── Movement and possession ──
-  // Burst triggers the contextual dribble, tackle or keeper dive. Swap also cycles eligible
-  // free-kick and penalty takers.
+  // Dribble covers tap, hold and double tap. Tackle covers poke, running
+  // slide and keeper dive. Swap also cycles free-kick and penalty takers.
   sprint: 'ShiftLeft',
-  burst: 'Space',
-  swap: 'KeyF',
+  jump: 'KeyF',
+  dribble: 'Space',
+  tackle: 'KeyR',
+  swap: 'Tab',
   keeper: 'KeyG',
   plan: 'KeyT',
   lock: 'KeyL',
   // ── Practice and view ──
   // Reset restarts practice. Guide toggles hints and center recenters the camera.
-  reset: 'KeyR',
+  reset: 'KeyB',
   guide: 'KeyH',
   center: 'KeyC',
   pause: 'Escape',

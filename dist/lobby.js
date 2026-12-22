@@ -115,7 +115,7 @@ function createDuel() {
     page(
       'Private match  /  02 players',
       'Multiplayer',
-      '<p>Use the same v35 build on both devices. Both teams share the AI difficulty. Blue shares a roster after checking the security code with Red.</p>' +
+      '<p>Use the same v43 build on both devices. Both teams share the AI difficulty. Blue shares a roster after checking the security code with Red.</p>' +
         '<label>Connection<select id="route"><option value="wifi">Same Wi-Fi · direct</option><option value="relay">Internet relay · different networks</option><option value="direct">Internet direct · STUN / optional TURN</option><option value="local">Two windows · same browser</option></select></label>' +
         '<div id="routeHelp" class="netFine"></div>' +
         '<details id="draftLobbyGuide" class="draftDetails" hidden><summary>How to draft · Rules and example</summary><div id="draftInstructions"></div></details>' +
@@ -159,7 +159,7 @@ function createDuel() {
     route.onchange = () => {
       const drafting = mode.value === 'draft';
       const draftHint = route.value === 'relay'
-        ? 'Draft uses the v35 helper. Use Host-Draft-Local.cmd only for two windows with a local server.'
+        ? 'Draft uses the v43 helper. Use Host-Draft-Local.cmd only for two windows with a local server.'
         : 'Both players verify the auction. Exchange invite and reply codes. No Python helper is needed.';
       const details = {
         wifi: 'No server needed. For different Wi-Fi networks, use Internet relay.',
@@ -224,7 +224,7 @@ function createDuel() {
         s.seen = performance.now();
         receiveDraft(s, message);
       } catch {
-        fail(s, 'Draft interrupted. Create a fresh room with the v35 helper.');
+        fail(s, 'Draft interrupted. Create a fresh room with the v43 helper.');
       }
     };
     dc.onclose = () => fail(s, 'Your opponent disconnected. Create an invite to play again.');
@@ -319,7 +319,7 @@ function createDuel() {
       } catch {
         return status(
           host
-            ? 'Paste the private host key from the v35 relay window. For HOSTLOCAL33, select Draft.'
+            ? 'Paste the private host key from the v43 relay window. For HOSTLOCAL33, select Draft.'
             : 'Paste the guest invite from the game. Never use the private host key.'
         );
       }

@@ -79,6 +79,7 @@ const TRAITS = {
   outlet: ['Long switch', 'Lofted passes can reach teammates ' + tuningPercent(TUNE.traits.outlet - 1) + ' farther away, up to the pitch limit.'],
   diver: ['Diving specialist', 'Gains extra reach during a goalkeeper dive.'],
   velvet: ['Velvet touch', 'Briefly shields the ball after controlling a teammate’s pass.'],
+  header: ['Header', 'Redirect airborne balls farther with a stronger header.'],
   direct: ['Direct strike', 'Hit a first-time shot or shoot within ' + TUNE.traits.directWindow + ' s of receiving for a faster strike.'],
   predator: ['Predator focus', 'Inside ' + TUNE.traits.predatorRange + ' m, the green release window opens earlier and closes later.'],
   outside: ['Outside boot', 'Adds extra sidespin to curling shots and chipped passes.'],
@@ -93,7 +94,7 @@ const TRAITS = {
   sweeper: ['Sweeper keeper', 'Starts higher and comes farther out for breakaways and through balls.'],
   chaser: ['Ball chaser', 'Leaves a mark earlier to press the ball.'],
   space: ['Off-ball movement', 'Looks for open passing lanes and runs beyond defenders.'],
-  trap: ['Trap', 'Meets incoming passes sooner and cushions high or fast deliveries.'],
+  trap: ['Trap', 'Cushions passes and expands the airborne foot trap area.'],
   wall: ['Defensive wall', 'Anticipates the carrier and times longer tackles.'],
   dribbler: ['Dribbler', 'A successful feint leaves the tackler stunned for longer.'],
   perfect: ['Perfect pass', 'Extends range and leads moving teammates more accurately.'],
@@ -159,7 +160,7 @@ const LOADOUT = {
   stand: ['Standing', moveChoices('step')],
   move: ['Moving', moveChoices('cut')],
   sprint: ['Sprinting', moveChoices('push')],
-  hold: ['Hold Space', moveChoices('drag')],
+  hold: ['Hold skill', moveChoices('drag')],
   double: ['Double tap', moveChoices('rainbow')],
 };
 function chosen(p, context) {

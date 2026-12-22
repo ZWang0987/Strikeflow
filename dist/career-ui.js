@@ -208,7 +208,7 @@ const MyCareer = (() => {
     );
   }
   function dribbles() {
-    const button = E(input.label('burst'));
+    const button = E(input.label('dribble'));
     const controls = {
       stand: 'Tap ' + button,
       move: 'Move + ' + button,
@@ -230,7 +230,7 @@ const MyCareer = (() => {
             )}</div>`,
         )
         .join('') +
-      '<p>These moves apply while in possession. The same controls still tackle on defence.</p>'
+      '<p>These moves apply while in possession. On defense, press ' + E(input.label('tackle')) + ' to tackle or use it while sprinting to slide.</p>'
     );
   }
   function contractSetup() {

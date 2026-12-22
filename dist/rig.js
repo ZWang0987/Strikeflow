@@ -54,8 +54,12 @@ function playerPose(p, g, cameraYaw) {
     // strides aligned with ball touches.
     const kick = Math.sin(PI * Math.pow(striking, 1.85)),
       dive = p.diveDir * Math.sin((PI * p.dive) / TUNE.saves.diveTime);
+    // Keep the shadow on the pitch. Both renderers lift the skeleton using
+    // the same simulated jumpY. Fold one knee and brace the arms at the apex.
+    const airborne = ease(clamp((p.jumpY || 0) / 0.38));
+    const nod = Math.sin(PI * clamp((p.nod || 0) / Math.max(0.001, TUNE.aerial.nodTime)));
     const stumble = Math.sin(PI * clamp(p.stagger / 0.43)),
-      run = p.run * (special ? 1 - 0.72 * wave : 1) * (1 - slide) * (1 - step) * (1 - poke) * (1 - 0.68 * kick) * (1 - 0.35 * wind);
+      run = p.run * (1 - 0.8 * airborne) * (special ? 1 - 0.72 * wave : 1) * (1 - slide) * (1 - step) * (1 - poke) * (1 - 0.68 * kick) * (1 - 0.35 * wind);
     // Possession uses shorter, quieter strides. Time the inside of the
     // advancing boot to the touch phase used by Match.dribble on both clients.
     const carry = g.owner === p && !GK && !m ? run : 0;
@@ -63,7 +67,7 @@ function playerPose(p, g, cameraYaw) {
       cycle = Math.sin(phase) * run,
       idle = Math.sin(g.time * 2.8 + p.id) * 0.006;
     const stature = modelHeight(p.profile, GK, p.id);
-    const ready = GK && g.owner !== p && g.ball ? clamp(1 - Math.abs(g.ball.z - p.z) / 31) * (1 - Math.abs(dive)) : 0;
+    const ready = GK && !airborne && g.owner !== p && g.ball ? clamp(1 - Math.abs(g.ball.z - p.z) / 31) * (1 - Math.abs(dive)) : 0;
     const plantShift = Math.sin(phase + 0.39) * 0.037 * run;
     const turnLoad = clamp((p.vx || 0) * Math.cos(p.yaw) - (p.vz || 0) * Math.sin(p.yaw), -3, 3);
     // A keeper stays square to the ball. Resolve velocity in the keeper's
@@ -87,7 +91,7 @@ function playerPose(p, g, cameraYaw) {
       0.083 * kick -
       0.064 * flick -
       0.234 * Math.abs(dive);
-    const lean =
+    const lean = 0.23 * nod - 0.046 * airborne +
       0.068 + 0.21 * ready +
       run * (p.fast ? 0.245 : 0.155) + 0.061 * carry +
       0.34 * plant -
@@ -251,6 +255,11 @@ function playerPose(p, g, cameraYaw) {
       ay = lerp(ay, drive ? 0.106 : 0.084, slide);
       az = lerp(az, drive ? 0.87 - 0.31 * plant : 0.43 - 0.55 * plant, slide);
 
+      if (airborne) {
+        const trapping = d === (p.touchSide || 1);
+        az = lerp(az, trapping ? 0.23 : -0.20, airborne);
+        ay = lerp(ay, trapping ? 0.145 : 0.29, airborne);
+      }
       // Two-bone solve. Use the actual planted foot and hip separation so
       // the leading leg cannot stretch through its knee during a strike.
       const root=pt(0.097*d*girth + plantShift, hip, d*run*Math.sin(phase)*0.041);
@@ -287,7 +296,7 @@ function playerPose(p, g, cameraYaw) {
     function arm(d) {
       const swing = -Math.sin(phase - 0.21) * run * d * (1 - 0.26 * carry),
         spread =
-          0.265 + 0.08 * ready + 0.062 * carry +
+          0.265 + 0.19 * airborne + 0.08 * ready + 0.062 * carry +
           0.115 * wind +
           kick * 0.218 +
           step * 0.161 +
@@ -296,7 +305,7 @@ function playerPose(p, g, cameraYaw) {
           flick * 0.099 +
           stumble * 0.148 +
           (GK ? 0.111 : 0);
-      const lift = kick * 0.14 + 0.148 * slide + stumble * 0.107 + 0.13 * poke + 0.153 * Math.abs(dive);
+      const lift = 0.23 * airborne + kick * 0.14 + 0.148 * slide + stumble * 0.107 + 0.13 * poke + 0.153 * Math.abs(dive);
       const a = body(d * 0.201 * girth, 0.51),
         angle = swing * (p.fast ? 1.05 : 0.82) - 0.17 - run * 0.35;
       // Gather the ball between the gloves when carrying it out of goal.
@@ -322,6 +331,6 @@ function playerPose(p, g, cameraYaw) {
     const look = twist*0.42 + (active && g.control && !g.gkDrill ? clamp(wrap(cameraYaw - p.yaw)*0.4,-0.64,0.64):0);
     return {legs:[leg(-1),leg(1)],arms:[arm(-1),arm(1)],stature,girth,body,hip,
       yaw:p.yaw+spinYaw,head:body(0,0.743,0.031+run*0.028),
-      look,neckLean:lean*0.30 - 0.048,bank:bank*0.76, sway:Math.sin(phase)*run*0.27,
+      look,neckLean:lean*0.30 - 0.048 + 0.34*nod,bank:bank*0.76, sway:Math.sin(phase)*run*0.27,
       hips:[plantShift,hip,0],pelvisRoll:dive*1.065};
 }

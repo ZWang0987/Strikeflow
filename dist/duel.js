@@ -16,7 +16,9 @@ const DUEL_KEYS = [
   'curlL',
   'curlR',
   'mode',
-  'burst',
+  'dribble',
+  'tackle',
+  'jump',
   'swap',
   'keeper',
   'plan',
@@ -186,6 +188,7 @@ const playerFields = [
   'strikeSide',
   'hold',
   'receivedAt',
+  'jumpY', 'jumpV', 'jumpRest', 'nod',
 ];
 const ballFields = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'spin', 'curl'];
 const frameFields = ['time', 'clock', 'scoreTime', 'flow', 'scored', 'side'];
@@ -200,6 +203,7 @@ function snapshot(g, seq) {
   const a = g.setPiece || g.penaltyFlight;
   return {
     phase: g.phase,
+    stoppage: g.restart ? [g.restart.kind, g.restart.team, g.restart.time] : null,
     piece: a ? [a.kind, a.team, a.taker.id, a.keeper.id, a.yaw, a.id, Math.max(0, a.time), !!g.penaltyFlight] : null,
     pens: g.pens ? [...g.pens.goals, ...g.pens.taken, g.pens.team, g.pens.result, ...g.pens.used, ...g.pens.last] : null,
     goalKick: g.goalKickTaker?.id ?? -1,
@@ -252,7 +256,7 @@ function receiveFrame(g, f) {
       Object.hasOwn(RESTART_NAMES, a[0]) && [0, 1].includes(a[1]) &&
       player(a[2])?.team === a[1] && player(a[3])?.team === 1 - a[1] &&
       validNumber(a[4], Math.PI + 0.01) && Number.isSafeInteger(a[5]) && a[5] > 0 &&
-      validNumber(a[6], 10) && a[6] >= 0 && typeof a[7] === 'boolean' && (!a[7] || a[0] === 'penalty'));
+      validNumber(a[6], Math.max(60, TUNE.restarts.freeTime, TUNE.restarts.playerTime)) && a[6] >= 0 && typeof a[7] === 'boolean' && (!a[7] || a[0] === 'penalty'));
     const piece = { kind: a[0], team: a[1], taker: player(a[2]), keeper: player(a[3]), yaw: a[4], id: a[5], time: a[6] };
     if (a[7]) g.penaltyFlight = piece;
     else g.setPiece = piece;
@@ -316,6 +320,13 @@ function receiveFrame(g, f) {
   );
   g.score = f.score;
   [g.wait, g.done, g.restart, g.driveFinish] = f.flags;
+  if (g.restart) {
+    const r = f.stoppage;
+    checkWire(Array.isArray(r) && r.length === 3 && typeof r[0] === 'string' &&
+      (r[0] === 'extraTime' || Object.hasOwn(RESTART_NAMES, r[0])) &&
+      [0,1].includes(r[1]) && validNumber(r[2], 600) && r[2] >= 0);
+    g.restart = { kind:r[0], team:r[1], time:r[2] };
+  }
   if (g.done) {
     const result = g.pens?.goals || g.score;
     g.winner = Number(result[1] > result[0]);
@@ -344,6 +355,8 @@ function receiveFrame(g, f) {
       r = f.players[i];
     checkWire(Array.isArray(r) && r.length === 4);
     applyRow(p, playerFields, r[0]);
+    checkWire(p.jumpY >= 0 && p.jumpY <= 10 && Math.abs(p.jumpV) <= 30 &&
+      p.jumpRest >= 0 && p.jumpRest <= 60 && p.nod >= 0 && p.nod <= 10);
     p.fast = !!r[1];
     p.tired = !!r[2];
     p.move = null;
@@ -388,6 +401,7 @@ function receiveFrame(g, f) {
     g.netImpact = { x:g.ball.x, y:g.ball.y, team:g.scored, at:g.time,
       strength:clamp(Math.abs(g.ball.vz)/26,0.34,1) };
     g.audio('goal');
+    if (typeof StadiumAudio !== 'undefined') StadiumAudio.event('goal',g);
   }
   if (previousPhase !== g.phase && !g.pens) g.view.resetLook(g);
   else if (!past || (oldScore && !g.scoreTime)) g.view.snap(g);
@@ -456,6 +470,7 @@ function advanceGuest(g, dt) {
           p.step += p.stepDelta * mix;
           p.stepDelta *= 1 - mix;
         }
+        advanceJump(p, step);
         if (!p.move && !p.kick) p.step += step * strideRate(length2(p.vx, p.vz), g.owner === p);
         if (p.move) advanceMove(p.move, step);
         p.kick = Math.max(0, p.kick - step);
